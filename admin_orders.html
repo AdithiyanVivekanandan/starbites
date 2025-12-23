@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite Admin - Live Orders</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script>
+        // Use Ravager Red Theme
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d90429", // Ravager Red
+                        "primary-hover": "#ef233c",
+                        "background": "#f7f8fa", // Light Grey background
+                        "card-light": "#ffffff",
+                        "border-light": "#e2e8f0",
+                        "column-bg": "#f1f5f9", // Light grey for columns
+                        "text-dark": "#1a202c",
+                        "text-medium": "#4a5568",
+                        "text-light": "#718096",
+                        // Status-specific colors
+                        "status-new": "#2563eb", // Blue
+                        "status-preparing": "#f59e0b", // Amber
+                        "status-ready": "#16a34a", // Green
+                        "status-delivery": "#4f46e5", // Indigo
+                    },
+                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem" },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { font-family: 'Space Grotesk', sans-serif; }
+        .nav-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; color: #1a202c; transition: all 0.2s ease; }
+        .nav-link:hover { background-color: #f1f5f9; }
+        .nav-link.active { background-color: #fee2e2; color: #d90429; font-weight: 600; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(200, 200, 200, 0.4);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-radius: 0.75rem;
+        }
+        .btn-primary { background-color: #d90429; color: white; transition: all 0.3s ease; }
+        .btn-primary:hover { background-color: #ef233c; transform: scale(1.03); }
+        .btn-secondary { background-color: #e2e8f0; color: #4a5568; transition: background-color 0.3s ease; }
+        .btn-secondary:hover { background-color: #cbd5e0; }
+        
+        /* KANBAN STYLES */
+        .kanban-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; height: calc(100vh - 150px); }
+        .kanban-column { background-color: #f1f5f9; border-radius: 0.75rem; padding: 1rem; display: flex; flex-direction: column; }
+        .kanban-col-title { font-size: 1.25rem; font-weight: 700; padding-bottom: 0.5rem; border-bottom: 2px solid; }
+        .kanban-col-list { flex-grow: 1; overflow-y: auto; padding-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+        .order-card {
+             background: #ffffff; border-radius: 0.5rem; padding: 1rem;
+             box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: all 0.2s ease;
+        }
+        .order-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .order-card-items { font-size: 0.875rem; color: #4a5568; }
+        .order-card-button {
+            width: 100%; text-align: center; padding: 0.5rem; border-radius: 0.375rem;
+            color: white; font-weight: 600; font-size: 0.875rem;
+            transition: all 0.2s ease; margin-top: 0.75rem; border: none; cursor: pointer;
+        }
+    </style>
+</head>
+<!-- Pass the user_role from Flask to the body tag -->
+<body class="bg-background text-text-dark" data-user-role="{{ user_role }}">
+<div class="flex h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-card-light flex flex-col border-r border-border-light shadow-md">
+        <!-- Logo -->
+        <div class="flex items-center gap-3 p-4 border-b border-border-light">
+             <div class="size-7 text-primary">
+                 <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+             </div>
+            <div class="flex flex-col">
+                <h1 class="text-text-dark text-lg font-bold">StarBite</h1>
+                <p class="text-text-medium text-sm">Admin Portal</p>
+            </div>
+        </div>
+        <!-- Navigation -->
+        <nav class="flex-1 px-2 py-4 space-y-2">
+            <a class="nav-link" href="/admin_dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-sm font-medium">Dashboard</span>
+            </a>
+            <a class="nav-link active" href="/admin/orders">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-sm font-medium">Manage Orders</span>
+            </a>
+            <a class="nav-link" href="/admin/menu">
+                <span class="material-symbols-outlined">restaurant_menu</span>
+                <span class="text-sm font-medium">Manage Menu</span>
+            </a>
+            <a class="nav-link" href="/admin/inventory">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-sm font-medium">Manage Inventory</span>
+            </a>
+            <a class="nav-link" href="/admin/staff">
+                <span class="material-symbols-outlined">group</span>
+                <span class="text-sm font-medium">Manage Staff</span>
+            </a>
+            <a class="nav-link" href="/admin/waste">
+                <span class="material-symbols-outlined">recycling</span>
+                <span class="text-sm font-medium">Waste Management</span>
+            </a>
+            <a class="nav-link" href="/admin/analytics">
+                <span class="material-symbols-outlined">bar_chart</span>
+                <span class="text-sm font-medium">Analytics</span>
+            </a>
+        </nav>
+        <!-- Footer / Logout -->
+        <div class="px-4 py-4 mt-auto border-t border-border-light">
+             <a href="/dishes" target="_blank" class="block text-center w-full mb-3 px-4 py-2 text-sm btn-secondary rounded-lg">View Customer Site</a>
+             <button id="logout-button" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 overflow-y-auto p-8 bg-background flex flex-col">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-text-dark">Live Order Management</h1>
+            <div id="loading-indicator" class="flex items-center gap-2 text-text-medium hidden">
+                <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-primary"></div>
+                <span>Syncing...</span>
+            </div>
+        </div>
+        
+        <!-- Kanban Board -->
+        <div class="kanban-board flex-1">
+            <!-- Column: New Orders -->
+            <div class="kanban-column">
+                <h2 class="kanban-col-title" style="border-color: #2563eb;">New (Confirmed)</h2>
+                <div id="col-new-list" class="kanban-col-list">
+                    <!-- Cards will be added here by JS -->
+                </div>
+            </div>
+            <!-- Column: Preparing -->
+            <div class="kanban-column">
+                <h2 class="kanban-col-title" style="border-color: #f59e0b;">Preparing</h2>
+                <div id="col-preparing-list" class="kanban-col-list">
+                    <!-- Cards will be added here by JS -->
+                </div>
+            </div>
+            <!-- Column: Ready for Pickup -->
+            <div class="kanban-column">
+                <h2 class="kanban-col-title" style="border-color: #16a34a;">Ready for Pickup</h2>
+                <div id="col-ready-list" class="kanban-col-list">
+                    <!-- Cards will be added here by JS -->
+                </div>
+            </div>
+            <!-- Column: Out for Delivery -->
+            <div class="kanban-column">
+                <h2 class="kanban-col-title" style="border-color: #4f46e5;">Out for Delivery</h2>
+                <div id="col-delivery-list" class="kanban-col-list">
+                    <!-- Cards will be added here by JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Element References ---
+        const userRole = document.body.dataset.userRole;
+        const columns = {
+            'Confirmed': document.getElementById('col-new-list'),
+            'Preparing': document.getElementById('col-preparing-list'),
+            'Ready': document.getElementById('col-ready-list'),
+            'OutForDelivery': document.getElementById('col-delivery-list'),
+        };
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const logoutButton = document.getElementById('logout-button');
+
+        // --- Role-Based Button Visibility ---
+        const canPrepare = ['admin', 'manager', 'chef'].includes(userRole);
+        const canDispatch = ['admin', 'manager', 'cashier', 'delivery'].includes(userRole);
+        const canDeliver = ['admin', 'manager', 'delivery'].includes(userRole);
+
+        // --- Function to create an Order Card ---
+        function createOrderCard(order) {
+            const card = document.createElement('div');
+            card.className = 'order-card';
+            card.id = `order-${order.order_id}`;
+
+            const timeDiff = (new Date() - new Date(order.order_date)) / 60000; // minutes
+            const timeAgo = timeDiff < 60 ? `${Math.round(timeDiff)} min ago` : `${Math.floor(timeDiff / 60)}h ${Math.round(timeDiff % 60)}m ago`;
+
+            let itemsHtml = '<ul class="order-card-items list-disc list-inside">';
+            order.items.forEach(item => {
+                itemsHtml += `<li><b>${item.quantity}x</b> ${item.name}</li>`;
+            });
+            itemsHtml += '</ul>';
+
+            let buttonHtml = '';
+            if (order.status === 'Confirmed' && canPrepare) {
+                buttonHtml = `<button class="order-card-button bg-status-new" data-order-id="${order.order_id}" data-new-status="Preparing">Start Preparing</button>`;
+            } else if (order.status === 'Preparing' && canPrepare) {
+                buttonHtml = `<button class="order-card-button bg-status-preparing" data-order-id="${order.order_id}" data-new-status="Ready">Mark as Ready</button>`;
+            } else if (order.status === 'Ready' && canDispatch) {
+                buttonHtml = `<button class="order-card-button bg-status-ready" data-order-id="${order.order_id}" data-new-status="OutForDelivery">Dispatch Order</button>`;
+            } else if (order.status === 'OutForDelivery' && canDeliver) {
+                buttonHtml = `<button class="order-card-button bg-status-delivery" data-order-id="${order.order_id}" data-new-status="Delivered">Mark as Delivered</button>`;
+            }
+
+            card.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-bold text-lg text-text-dark">#${order.order_id}</span>
+                    <span class="text-xs text-text-medium">${timeAgo}</span>
+                </div>
+                ${itemsHtml}
+                <div class="mt-2 text-sm font-bold text-text-dark">Total: ₹${parseFloat(order.total_amount).toFixed(2)}</div>
+                ${buttonHtml}
+            `;
+
+            // Add event listener to the button if it exists
+            const button = card.querySelector('.order-card-button');
+            if (button) {
+                button.addEventListener('click', handleStatusUpdate);
+            }
+            return card;
+        }
+
+        // --- Function to handle status update ---
+        function handleStatusUpdate(event) {
+            const button = event.currentTarget;
+            const orderId = button.dataset.orderId;
+            const newStatus = button.dataset.newStatus;
+
+            button.disabled = true;
+            button.textContent = 'Updating...';
+
+            fetch('/api/admin/update-order-status', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ order_id: orderId, new_status: newStatus })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Move the card optimistically or just wait for next poll
+                    // Let's just fetch orders again to refresh the whole board
+                    fetchOrders(); 
+                } else {
+                    alert(`Error: ${data.error || 'Could not update status'}`);
+                    button.disabled = false;
+                    button.textContent = `Retry ${newStatus}`;
+                }
+            })
+            .catch(err => {
+                console.error("Status update error:", err);
+                alert("A network error occurred.");
+                button.disabled = false;
+            });
+        }
+
+        // --- Function to fetch and display all orders ---
+        function fetchOrders() {
+            if(loadingIndicator) loadingIndicator.classList.remove('hidden');
+
+            fetch('/api/admin/get-all-orders')
+                .then(res => res.ok ? res.json() : Promise.reject('Failed to load orders'))
+                .then(data => {
+                    // Clear all columns
+                    Object.values(columns).forEach(col => { if (col) col.innerHTML = ''; });
+
+                    if (data.orders && data.orders.length > 0) {
+                        data.orders.forEach(order => {
+                            const column = columns[order.status];
+                            if (column) {
+                                const card = createOrderCard(order);
+                                column.appendChild(card);
+                            }
+                        });
+                    } else {
+                        // Show 'no orders' message if all columns are empty
+                         if(columns['Confirmed']) columns['Confirmed'].innerHTML = '<p class="text-sm text-text-medium text-center">No new orders.</p>';
+                    }
+                    if(loadingIndicator) loadingIndicator.classList.add('hidden');
+                })
+                .catch(err => {
+                    console.error("Error fetching orders:", err);
+                    if(loadingIndicator) loadingIndicator.classList.add('hidden');
+                    // Show error in the first column
+                    if(columns['Confirmed']) columns['Confirmed'].innerHTML = '<p class="text-sm text-red-500 text-center">Error loading orders.</p>';
+                });
+        }
+
+        // --- Logout Button ---
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                window.location.href = '/logout';
+            });
+        }
+
+        // --- Initial Load & Polling ---
+        fetchOrders(); // Load immediately
+        setInterval(fetchOrders, 15000); // Refresh every 15 seconds
+    });
+</script>
+</body>
+</html>

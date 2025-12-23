@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite - Order Tracking</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <style>
+        /* --- Clean Spaceship Interior Theme --- */
+        body {
+            background-color: #f7f8fa;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg fill='%23dce0e6' fill-opacity='0.3'%3E%3Cpath fill-rule='evenodd' d='M0 0h20v1H0V0zm0 2h20v1H0V2zm0 2h20v1H0V4zm0 2h20v1H0V6zm0 2h20v1H0V8zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1z'/%3E%3C/g%3E%3C/svg%3E");
+            background-attachment: fixed;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #1a202c; /* Dark text */
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(200, 200, 200, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        .text-main { color: #1a202c; } .text-subtle { color: #4a5568; }
+        .text-accent { color: #d90429; } .border-accent { border-color: #d90429; }
+        .bg-accent { background-color: #d90429; }
+        .hover\:bg-accent-hover:hover { background-color: #ef233c; }
+        .btn-primary { background-color: #d90429; color: white; transition: background-color 0.3s ease, transform 0.2s ease; }
+        .btn-primary:hover { background-color: #ef233c; transform: scale(1.03); }
+
+        /* Step Tracker Styles */
+        .step-tracker .step-icon {
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .step-tracker .step-text { transition: color 0.3s ease, font-weight 0.3s ease; }
+        .step-tracker .step-line-bg { background-color: #e2e8f0; } /* Light grey line */
+        .step-tracker .step-line-progress {
+             background-color: #d90429; /* Red progress */
+             transition: width 0.5s ease-in-out;
+        }
+        /* Step States */
+        .step.completed .step-icon { background-color: #d90429; border-color: #d90429; }
+        .step.completed .step-icon span { color: white; }
+        .step.completed .step-text { color: #1a202c; font-weight: 500; }
+
+        .step.active .step-icon { background-color: #d90429; border-color: #d90429; animation: pulse 2s infinite; }
+        .step.active .step-icon span { color: white; }
+        .step.active .step-text { color: #d90429; font-weight: 700; }
+
+        .step.pending .step-icon { background-color: #f7f8fa; border-color: #e2e8f0; }
+        .step.pending .step-icon span { color: #a0aec0; } /* Light grey icon */
+        .step.pending .step-text { color: #a0aec0; } /* Light grey text */
+
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 4, 41, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(217, 4, 41, 0); } }
+    </style>
+     <script>
+        // Use Ravager Red Theme
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d90429", // Ravager Red
+                        "primary-hover": "#ef233c",
+                        "background": "#f7f8fa", // Light Grey background
+                        "text-dark": "#1a202c",
+                        "text-medium": "#4a5568",
+                        "text-light": "#718096",
+                    },
+                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-background text-text-dark">
+    <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+        <div class="layout-container flex h-full grow flex-col">
+            <header class="sticky top-0 z-50 w-full glassmorphism">
+                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                     <div class="flex items-center justify-between h-16">
+                         <a href="/dishes" class="flex items-center gap-2 text-text-dark flex-shrink-0">
+                              <div class="size-7 text-primary">
+                                 <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+                              </div>
+                              <h2 class="text-xl font-bold">StarBite</h2>
+                         </a>
+                         <div class="flex items-center gap-6">
+                              <a class="text-text-medium hover:text-text-dark text-sm font-medium transition-colors" href="/">Home</a>
+                              <a class="text-text-medium hover:text-text-dark text-sm font-medium transition-colors" href="/dishes">Dishes</a>
+                              <a href="/cart" id="cart-link" class="flex items-center gap-1 text-text-medium hover:text-text-dark text-sm font-medium transition-colors">
+                                 <span class="material-symbols-outlined text-base">shopping_cart</span> Cart
+                              </a>
+                              <a class="text-text-medium hover:text-text-dark text-sm font-medium transition-colors" href="/profile">Profile</a>
+                              <button id="logout-button" class="flex items-center justify-center rounded-lg h-9 px-4 btn-primary hover:bg-primary-hover text-sm font-bold transition-colors">
+                                   <span>Logout</span>
+                              </button>
+                         </div>
+                     </div>
+                 </div>
+            </header>
+
+            <main class="px-4 md:px-10 lg:px-40 flex flex-1 justify-center py-5 mt-5">
+                <div class="layout-content-container flex flex-col w-full max-w-4xl gap-8">
+                    <div class="flex flex-wrap justify-between gap-3 p-4">
+                        <p class="text-4xl font-black leading-tight tracking-[-0.033em] text-text-dark">Track Your Order</p>
+                        <p id="order-id-display" class="text-lg font-bold text-primary self-end">#SB----</p>
+                    </div>
+
+                    <div class="my-6 px-4" id="order-status-tracker">
+                        <div class="step-tracker flex items-start justify-between relative w-full">
+                            <div class="absolute top-4 left-0 h-1 w-full step-line-bg rounded"></div>
+                            <div id="progress-line" class="absolute top-4 left-0 h-1 w-0 step-line-progress rounded"></div>
+                            <div class="step z-10 flex flex-col items-center w-1/5 pending" data-status="Confirmed">
+                                <div class="step-icon relative w-8 h-8 rounded-full flex items-center justify-center border-2">
+                                    <span class="material-symbols-outlined text-lg">check_circle</span>
+                                </div>
+                                <p class="step-text text-xs sm:text-sm mt-2 font-medium text-center">Confirmed</p>
+                            </div>
+                            <div class="step z-10 flex flex-col items-center w-1/5 pending" data-status="Preparing">
+                                <div class="step-icon relative w-8 h-8 rounded-full flex items-center justify-center border-2">
+                                    <span class="material-symbols-outlined text-lg">soup_kitchen</span>
+                                </div>
+                                <p class="step-text text-xs sm:text-sm mt-2 font-medium text-center">Preparing</p>
+                            </div>
+                            <div class="step z-10 flex flex-col items-center w-1/5 pending" data-status="Ready">
+                                <div class="step-icon relative w-8 h-8 rounded-full flex items-center justify-center border-2">
+                                     <span class="material-symbols-outlined text-lg">restaurant_menu</span>
+                                </div>
+                                <p class="step-text text-xs sm:text-sm mt-2 font-medium text-center">Ready</p>
+                            </div>
+                            <div class="step z-10 flex flex-col items-center w-1/5 pending" data-status="OutForDelivery">
+                                <div class="step-icon relative w-8 h-8 rounded-full flex items-center justify-center border-2">
+                                    <span class="material-symbols-outlined text-lg">local_shipping</span>
+                                </div>
+                                <p class="step-text text-xs sm:text-sm mt-2 font-medium text-center">Out For Delivery</p>
+                            </div>
+                            <div class="step z-10 flex flex-col items-center w-1/5 pending" data-status="Delivered">
+                                <div class="step-icon relative w-8 h-8 rounded-full flex items-center justify-center border-2">
+                                    <span class="material-symbols-outlined text-lg">task_alt</span>
+                                </div>
+                                <p class="step-text text-xs sm:text-sm mt-2 font-medium text-center">Delivered</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glassmorphism rounded-xl p-6 md:p-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4 border-b md:border-b-0 md:border-r border-gray-300/50 pb-4 md:pb-0 md:pr-6">
+                                <div>
+                                    <p class="text-sm font-medium text-text-medium mb-1">Order Date</p>
+                                    <p id="order-date" class="text-base font-medium text-text-dark">Loading...</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-text-medium mb-1">Total Amount</p>
+                                    <p id="order-total" class="text-base font-bold text-text-dark">Loading...</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-text-medium mb-1">Delivery Address</p>
+                                    <p id="order-address" class="text-sm text-text-dark leading-snug">Loading...</p>
+                                </div>
+                            </div>
+                            <div class="space-y-3">
+                                <p class="text-base font-bold text-text-dark mb-2">Items Ordered</p>
+                                <div id="order-items-list" class="space-y-2 max-h-48 overflow-y-auto pr-2">
+                                    <p class="text-sm text-text-medium">Loading items...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                     <div id="order-message-area" class="px-4 py-2 text-sm rounded-lg text-center hidden"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Elements ---
+            const orderIdDisplay = document.getElementById('order-id-display');
+            const orderDateEl = document.getElementById('order-date');
+            const orderTotalEl = document.getElementById('order-total');
+            const orderAddressEl = document.getElementById('order-address');
+            const orderItemsList = document.getElementById('order-items-list');
+            const statusTracker = document.getElementById('order-status-tracker');
+            const progressLine = document.getElementById('progress-line');
+            const messageArea = document.getElementById('order-message-area');
+            const steps = statusTracker ? Array.from(statusTracker.querySelectorAll('.step')) : [];
+
+            // --- State ---
+            let currentStatus = null;
+            let orderId = null;
+            let pollingInterval = null;
+            // Define the order of statuses (Must match your Orders table ENUM and status data-attributes)
+            const statusOrder = ["Confirmed", "Preparing", "Ready", "OutForDelivery", "Delivered"];
+
+            // --- Function to show messages ---
+             function showMessage(text, isError = false) {
+                 if (!messageArea) return;
+                 messageArea.textContent = text;
+                 messageArea.className = `px-4 py-2 my-4 text-sm rounded-lg text-center ${isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`;
+                 messageArea.classList.remove('hidden');
+             }
+             function hideMessage() { if (messageArea) messageArea.classList.add('hidden'); }
+
+            // --- Function to update the status tracker UI ---
+            function updateStatusUI(newStatus) {
+                 if (!statusTracker || !progressLine || steps.length === 0 || newStatus === currentStatus) {
+                     return; // No tracker or no change
+                 }
+                 console.log("Updating status UI to:", newStatus);
+                 currentStatus = newStatus;
+                 // Find index of new status, default to 0 (Confirmed) if not found or 'Pending'
+                 let currentStatusIndex = statusOrder.indexOf(currentStatus);
+                 if (currentStatusIndex === -1) {
+                     if(currentStatus === 'Pending') currentStatusIndex = 0; // Treat Pending as first step
+                     else if (currentStatus === 'Cancelled') {
+                         // Handle cancelled state - maybe show a different UI
+                         showMessage('This order has been cancelled.', true);
+                         stopPolling();
+                         // Optionally grey out all steps
+                         steps.forEach(step => step.classList.add('pending')); // Example: grey out
+                         return;
+                     }
+                     else {
+                         console.warn("Unknown status received:", newStatus);
+                         currentStatusIndex = 0; // Default to first step
+                     }
+                 }
+
+                 // Update each step's class
+                 steps.forEach((step, index) => {
+                     step.classList.remove('active', 'completed', 'pending');
+                     const stepStatus = step.dataset.status;
+
+                     if (index < currentStatusIndex) {
+                         step.classList.add('completed');
+                     } else if (index === currentStatusIndex) {
+                         step.classList.add('active');
+                     } else {
+                         step.classList.add('pending');
+                     }
+                 });
+
+                 // Update progress line width
+                 const progressPercentage = (currentStatusIndex / (steps.length - 1)) * 100;
+                 progressLine.style.width = `${progressPercentage}%`;
+
+                 if (currentStatus === 'Delivered') {
+                     stopPolling();
+                 }
+            }
+
+            // --- Function to fetch full order details ---
+            function fetchOrderDetails() {
+                hideMessage();
+                if (!orderId) { showMessage("Order ID not found in URL.", true); return; }
+
+                fetch(`/api/order/details/${orderId}`)
+                    .then(res => {
+                        if (!res.ok) { return res.json().then(err => Promise.reject(err)); } // Get error details
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (data.error) { throw new Error(data.error); }
+                        console.log("Order Details:", data);
+
+                        if(orderIdDisplay) orderIdDisplay.textContent = `#SB${data.order_id}`;
+                        if(orderDateEl) orderDateEl.textContent = new Date(data.order_date).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+                        if(orderTotalEl) orderTotalEl.textContent = `₹${parseFloat(data.total_amount).toFixed(2)}`;
+                        let addressHtml = 'Not available';
+                        if (data.address) {
+                            addressHtml = `
+                                ${data.address.address_line1}<br>
+                                ${data.address.address_line2 ? `${data.address.address_line2}<br>` : ''}
+                                ${data.address.city}, ${data.address.state} - ${data.address.pincode}
+                                ${data.address.landmark ? `<br><span class="text-xs text-text-light">Near ${data.address.landmark}</span>` : ''}
+                            `;
+                        }
+                        if(orderAddressEl) orderAddressEl.innerHTML = addressHtml;
+                        if(orderItemsList) {
+                            orderItemsList.innerHTML = '';
+                            if (data.items && data.items.length > 0) {
+                                data.items.forEach(item => {
+                                     const li = document.createElement('li');
+                                     li.className = 'text-sm text-text-medium flex justify-between';
+                                     li.innerHTML = `<span>${item.quantity} x ${item.name || 'Unknown Item'}</span> <span>₹${(item.price_at_purchase * item.quantity).toFixed(2)}</span>`;
+                                     orderItemsList.appendChild(li);
+                                });
+                            } else {
+                                orderItemsList.innerHTML = '<p class="text-sm text-text-medium">No item details.</p>';
+                            }
+                        }
+                        updateStatusUI(data.status);
+                        if (data.status !== 'Delivered' && data.status !== 'Cancelled') {
+                            startPolling();
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error fetching order details:", error);
+                        showMessage(`Error loading order: ${error.error || error.message || 'Check URL'}`, true);
+                    });
+            }
+
+            // --- Function to poll for status updates ---
+            function pollOrderStatus() {
+                 if (!orderId) return;
+                 console.log("Polling for status...");
+                 fetch(`/api/order/status/${orderId}`)
+                     .then(res => { if (!res.ok) { throw new Error(`HTTP ${res.status}`); } return res.json(); })
+                     .then(data => { if (data.error) { throw new Error(data.error); } updateStatusUI(data.status); })
+                     .catch(error => { console.error("Error polling status:", error); });
+            }
+
+             // --- Start/Stop Polling ---
+             function startPolling() {
+                 if (pollingInterval) return;
+                 console.log("Starting status polling...");
+                 pollingInterval = setInterval(pollOrderStatus, 15000); // Poll every 15s
+             }
+             function stopPolling() {
+                 if (pollingInterval) { console.log("Stopping status polling."); clearInterval(pollingInterval); pollingInterval = null; }
+             }
+
+            // --- Initial Setup ---
+            function initializePage() {
+                const pathParts = window.location.pathname.split('/');
+                const potentialId = pathParts[pathParts.length - 1];
+                if (!isNaN(parseInt(potentialId))) {
+                    orderId = parseInt(potentialId);
+                    console.log("Extracted Order ID:", orderId);
+                    fetchOrderDetails();
+                } else {
+                    console.error("Could not extract Order ID from URL:", window.location.pathname);
+                    showMessage("Invalid Order URL.", true);
+                    if(orderIdDisplay) orderIdDisplay.textContent = 'Invalid Order';
+                    // ... (hide other elements or show error states)
+                }
+            }
+            
+            // --- Logout Button Logic ---
+            const logoutButton = document.getElementById('logout-button');
+            if (logoutButton) {
+                logoutButton.addEventListener('click', () => {
+                    window.location.href = '/logout';
+                });
+            }
+
+            initializePage();
+        });
+    </script>
+
+</body>
+</html>

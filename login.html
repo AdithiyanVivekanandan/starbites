@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite - Login/Sign Up</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1313ec",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101532",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .glassmorphism-panel {
+            background: rgba(16, 16, 34, 0.6); /* Darker panel for better contrast */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1); /* Lighter border */
+        }
+        .form-input-custom {
+            background-color: rgba(16, 16, 34, 0.5); /* Match panel */
+            border: 1px solid #3b3b54;
+        }
+        .form-input-custom:focus {
+            border-color: #1313ec;
+            box-shadow: 0 0 0 2px rgba(19, 19, 236, 0.3);
+        }
+        .btn-primary-custom {
+            transition: all 0.3s ease;
+        }
+        .btn-primary-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(19, 19, 236, 0.6);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-background-dark font-display">
+    <div class="relative flex min-h-screen w-full flex-col items-center justify-center bg-cover bg-center bg-no-repeat p-4" 
+         style='background-image: url("https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=2071&auto=format&fit=crop");'>
+        
+        <div class="w-full max-w-md rounded-xl glassmorphism-panel shadow-lg overflow-hidden">
+            <div class="p-8">
+                <div class="text-center mb-8">
+                    <h1 class="text-white text-4xl font-black tracking-tighter">StarBite</h1>
+                </div>
+                <div class="mb-6">
+                    <div class="flex border-b border-gray-700">
+                        <button class="flex-1 py-3 text-sm font-bold tracking-wider uppercase border-b-2 border-primary text-white transition-colors duration-300" id="login-tab-btn">Login</button>
+                        <button class="flex-1 py-3 text-sm font-bold tracking-wider uppercase border-b-2 border-transparent text-gray-400 hover:text-white transition-colors duration-300" id="signup-tab-btn">Sign Up</button>
+                    </div>
+                </div>
+
+                <div id="message-area" class="text-center p-2 mb-4 text-sm rounded-lg"></div>
+
+                <div class="tab-content active" id="login-tab">
+                    <form id="login-form" class="flex flex-col gap-6">
+                        <label class="flex flex-col">
+                            <p class="text-white text-sm font-medium pb-2">Email</p>
+                            <input id="login-email" class="form-input-custom flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-none h-12 placeholder:text-gray-500 p-4 text-sm font-normal" placeholder="Enter your email" type="email" required/>
+                        </label>
+                        <label class="flex flex-col">
+                            <p class="text-white text-sm font-medium pb-2">Password</p>
+                            <div class="relative flex w-full flex-1 items-center">
+                                <input id="login-password" class="form-input-custom flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-none h-12 placeholder:text-gray-500 p-4 pr-10 text-sm font-normal" placeholder="Enter your password" type="password" required/>
+                                </div>
+                        </label>
+                        <button type="submit" class="btn-primary-custom flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 mt-4 bg-primary text-white text-base font-bold tracking-wider uppercase">
+                            <span class="truncate">Login</span>
+                        </button>
+                    </form>
+                </div>
+                <div class="tab-content" id="signup-tab">
+                    <form id="signup-form" class="flex flex-col gap-6">
+                        <label class="flex flex-col">
+                            <p class="text-white text-sm font-medium pb-2">Full Name</p>
+                            <input id="signup-name" class="form-input-custom flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-none h-12 placeholder:text-gray-500 p-4 text-sm font-normal" placeholder="Enter your full name" type="text" required/>
+                        </label>
+                        <label class="flex flex-col">
+                            <p class="text-white text-sm font-medium pb-2">Email</p>
+                            <input id="signup-email" class="form-input-custom flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-none h-12 placeholder:text-gray-500 p-4 text-sm font-normal" placeholder="Enter your email" type="email" required/>
+                        </label>
+                        <label class="flex flex-col">
+                            <p class="text-white text-sm font-medium pb-2">Password</p>
+                            <div class="relative flex w-full flex-1 items-center">
+                                <input id="signup-password" class="form-input-custom flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-none h-12 placeholder:text-gray-500 p-4 pr-10 text-sm font-normal" placeholder="Create a password" type="password" required/>
+                                </div>
+                        </label>
+                        <button type="submit" class="btn-primary-custom flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 mt-4 bg-primary text-white text-base font-bold tracking-wider uppercase">
+                            <span class="truncate">Create Account</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <footer class="absolute bottom-4 text-center w-full">
+            <p class="text-gray-400 text-xs">© 2025 StarBite. All Rights Reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+    // --- Tab Switching Logic ---
+    const loginTabBtn = document.getElementById('login-tab-btn');
+    const signupTabBtn = document.getElementById('signup-tab-btn');
+    const loginTab = document.getElementById('login-tab');
+    const signupTab = document.getElementById('signup-tab');
+    const messageArea = document.getElementById('message-area');
+
+    loginTabBtn.addEventListener('click', () => {
+        loginTab.classList.add('active');
+        signupTab.classList.remove('active');
+        loginTabBtn.classList.add('border-primary', 'text-white');
+        loginTabBtn.classList.remove('border-transparent', 'text-gray-400');
+        signupTabBtn.classList.add('border-transparent', 'text-gray-400');
+        signupTabBtn.classList.remove('border-primary', 'text-white');
+        messageArea.textContent = ''; // Clear messages
+        messageArea.className = 'text-center p-2 mb-4 text-sm rounded-lg';
+    });
+
+    signupTabBtn.addEventListener('click', () => {
+        signupTab.classList.add('active');
+        loginTab.classList.remove('active');
+        signupTabBtn.classList.add('border-primary', 'text-white');
+        signupTabBtn.classList.remove('border-transparent', 'text-gray-400');
+        loginTabBtn.classList.add('border-transparent', 'text-gray-400');
+        loginTabBtn.classList.remove('border-primary', 'text-white');
+        messageArea.textContent = ''; // Clear messages
+        messageArea.className = 'text-center p-2 mb-4 text-sm rounded-lg';
+    });
+
+    // --- Form Submission Logic ---
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+
+    // --- LOGIN FORM ---
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault(); 
+        
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+
+        // --- URL IS CORRECT HERE ---
+        fetch('http://127.0.0.1:5000/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, password: password })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.redirect) {
+                messageArea.textContent = 'Login successful! Redirecting...';
+                messageArea.className = 'text-center p-2 mb-4 text-sm rounded-lg bg-green-800 text-white';
+                window.location.href = data.redirect;
+            } else {
+                messageArea.textContent = data.error;
+                messageArea.className = 'text-center p-2 mb-4 text-sm rounded-lg bg-red-800 text-white';
+            }
+        })
+        .catch(err => {
+            messageArea.textContent = 'A network error occurred. Is the backend server running?';
+            messageArea.className = 'text-center p-2 mb-4 text-sm rounded-lg bg-red-800 text-white';
+        });
+    });
+
+    // --- SIGN UP FORM ---
+    signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById('signup-name').value;
+        const email = document.getElementById('signup-email').value;
+        const password = document.getElementById('signup-password').value;
+
+        // --- THIS WAS THE TYPO - IT IS NOW FIXED ---
+        fetch('http://127.0.0.1:5000/api/register', { 
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, email: email, password: password })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                messageArea.textContent = 'Account created! Please log in.';
+                messageArea.className = 'text-center p-2 mb-4 text-sm rounded-lg bg-green-800 text-white';
+                loginTabBtn.click(); // Switch to login tab
+            } else {
+                messageArea.textContent = data.error;
+                messageArea.className = 'text-center p-2 mb-4 text-sm rounded-lg bg-red-800 text-white';
+            }
+        })
+        .catch(err => {
+            messageArea.textContent = 'A network error occurred. Is the backend server running?';
+            messageArea.className = 'text-center p-2 mb-4 text-sm rounded-lg bg-red-800 text-white';
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite Admin - Manage Inventory</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script>
+        // Use Ravager Red Theme
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d90429", "primary-hover": "#ef233c",
+                        "background": "#f7f8fa", "card-light": "#ffffff",
+                        "border-light": "#e2e8f0", "column-bg": "#f1f5f9",
+                        "text-dark": "#1a202c", "text-medium": "#4a5568", "text-light": "#718096",
+                    },
+                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem" },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { font-family: 'Space Grotesk', sans-serif; }
+        .nav-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; color: #1a202c; transition: all 0.2s ease; }
+        .nav-link:hover { background-color: #f1f5f9; }
+        .nav-link.active { background-color: #fee2e2; color: #d90429; font-weight: 600; }
+        .btn-primary { background-color: #d90429; color: white; transition: all 0.3s ease; }
+        .btn-primary:hover { background-color: #ef233c; }
+        .btn-primary:disabled { background-color: #fca5a5; cursor: not-allowed; }
+        .btn-secondary { background-color: #e2e8f0; color: #4a5568; transition: background-color 0.3s ease; }
+        .btn-secondary:hover { background-color: #cbd5e0; }
+        .btn-danger { background-color: #ef4444; color: white; transition: all 0.3s ease; font-weight: 600; padding: 0.25rem 0.5rem; font-size: 0.75rem; border-radius: 0.375rem; }
+        .btn-danger:hover { background-color: #dc2626; }
+        
+        .form-input {
+            width: 100%; border-radius: 0.5rem; border: 1px solid #e2e8f0;
+            padding: 0.6rem 0.8rem; font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus { border-color: #d90429; box-shadow: 0 0 0 2px #fee2e2; outline: none; }
+        .form-label { font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; display: block; }
+        
+        .table-wrapper { width: 100%; border-collapse: collapse; }
+        .table-wrapper th, .table-wrapper td {
+            padding: 0.75rem 1rem; text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .table-wrapper th { background-color: #f8fafc; font-size: 0.75rem; color: #4a5568; text-transform: uppercase; }
+        .table-wrapper td { font-size: 0.9rem; }
+        .table-wrapper tr:hover { background-color: #fcfcfc; }
+        
+        .filter-btn { padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.875rem; transition: all 0.2s ease; border: 1px solid transparent; }
+        .filter-btn.active { background-color: #fee2e2; color: #d90429; border-color: #fecaca; }
+        .filter-btn:not(.active):hover { background-color: #f1f5f9; }
+    </style>
+</head>
+<body class="bg-background text-text-dark">
+<div class="flex h-screen">
+    <aside class="w-64 bg-card-light flex flex-col border-r border-border-light shadow-md">
+        <div class="flex items-center gap-3 p-4 border-b border-border-light">
+             <div class="size-7 text-primary">
+                <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+             </div>
+            <div class="flex flex-col">
+                <h1 class="text-text-dark text-lg font-bold">StarBite</h1>
+                <p class="text-text-medium text-sm">Admin Portal</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-2 py-4 space-y-2">
+            <a class="nav-link" href="/admin_dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-sm font-medium">Dashboard</span>
+            </a>
+            <a class="nav-link" href="/admin/orders">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-sm font-medium">Manage Orders</span>
+            </a>
+            <a class="nav-link" href="/admin/menu">
+                <span class="material-symbols-outlined">restaurant_menu</span>
+                <span class="text-sm font-medium">Manage Menu</span>
+            </a>
+            <a class="nav-link active" href="/admin/inventory">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-sm font-medium">Manage Inventory</span>
+            </a>
+            <a class="nav-link" href="/admin/staff">
+                <span class="material-symbols-outlined">group</span>
+                <span class="text-sm font-medium">Manage Staff</span>
+            </a>
+            <a class="nav-link" href="/admin/waste">
+                <span class="material-symbols-outlined">recycling</span>
+                <span class="text-sm font-medium">Waste Management</span>
+            </a>
+            <a class="nav-link" href="/admin/analytics">
+                <span class="material-symbols-outlined">bar_chart</span>
+                <span class="text-sm font-medium">Analytics</span>
+            </a>
+        </nav>
+        <div class="px-4 py-4 mt-auto border-t border-border-light">
+             <a href="/dishes" target="_blank" class="block text-center w-full mb-3 px-4 py-2 text-sm btn-secondary rounded-lg">View Customer Site</a>
+             <button id="logout-button" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8 bg-background flex flex-col">
+        <h1 class="text-3xl font-bold text-text-dark mb-6">Inventory Management</h1>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-1 flex flex-col gap-6 h-fit">
+                <div class="bg-card-light p-6 rounded-lg shadow-sm border border-border-light">
+                    <h2 class="text-xl font-bold mb-4">Add New Ingredient</h2>
+                    <form id="add-ingredient-form" class="space-y-4">
+                        <div>
+                            <label for="name" class="form-label">Ingredient Name</label>
+                            <input type="text" id="name" name="name" class="form-input" placeholder="e.g., Tomatoes" required />
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="quantity_in_stock" class="form-label">Initial Stock</label>
+                                <input type="number" step="0.01" id="quantity_in_stock" name="quantity_in_stock" class="form-input" placeholder="10" required />
+                            </div>
+                            <div>
+                                <label for="unit" class="form-label">Unit</label>
+                                <input type="text" id="unit" name="unit" class="form-input" placeholder="kg, L, units" required />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="reorder_level" class="form-label">Reorder Level</label>
+                                <input type="number" step="0.01" id="reorder_level" name="reorder_level" class="form-input" placeholder="5" required />
+                            </div>
+                            <div>
+                                <label for="cost_per_unit" class="form-label">Cost / Unit</label>
+                                <input type="number" step="0.01" id="cost_per_unit" name="cost_per_unit" class="form-input" placeholder="1.50" />
+                            </div>
+                        </div>
+                        <div>
+                            <label for="expiry_date" class="form-label">Expiry Date (Optional)</label>
+                            <input type="date" id="expiry_date" name="expiry_date" class="form-input" />
+                        </div>
+                        <button type="submit" id="add-btn" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                            Add Ingredient
+                        </button>
+                        <div id="add-form-message" class="text-sm text-center mt-2"></div>
+                    </form>
+                </div>
+
+                <div class="bg-card-light p-6 rounded-lg shadow-sm border border-border-light">
+                    <h2 class="text-xl font-bold mb-4">Update Stock</h2>
+                    <form id="update-stock-form" class="space-y-4">
+                        <div>
+                            <label for="ingredient_id" class="form-label">Select Ingredient</label>
+                            <select id="ingredient_id" name="ingredient_id" class="form-input" required>
+                                <option value="" disabled selected>-- Loading... --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="quantity_change" class="form-label">Quantity to Add / Remove</label>
+                            <input type="number" step="0.01" id="quantity_change" name="quantity_change" class="form-input" placeholder="10 (to add) or -2 (to remove)" required />
+                        </div>
+                        <button type="submit" id="update-btn" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-secondary text-sm font-bold">
+                            Update Stock
+                        </button>
+                        <div id="update-form-message" class="text-sm text-center mt-2"></div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-card-light rounded-lg shadow-sm border border-border-light">
+                <div class="flex gap-2 p-4 border-b border-border-light">
+                    <button class="filter-btn active" data-filter="all">All Items</button>
+                    <button class="filter-btn" data-filter="low_stock">Low Stock</button>
+                    <button class="filter-btn" data-filter="expiring_soon">Expiring Soon</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="table-wrapper">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>In Stock</th>
+                                <th>Unit</th>
+                                <th>Reorder At</th>
+                                <th>Expiry</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-list-body">
+                            <tr>
+                                <td colspan="6" class="text-center p-8 text-text-medium">
+                                    Loading inventory...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Form References ---
+        const addIngredientForm = document.getElementById('add-ingredient-form');
+        const updateStockForm = document.getElementById('update-stock-form');
+        const addBtn = document.getElementById('add-btn');
+        const updateBtn = document.getElementById('update-btn');
+        const addFormMessage = document.getElementById('add-form-message');
+        const updateFormMessage = document.getElementById('update-form-message');
+        
+        // --- Table & List References ---
+        const inventoryListBody = document.getElementById('inventory-list-body');
+        const ingredientSelect = document.getElementById('ingredient_id');
+        const filterBtnContainer = document.querySelector('.flex.gap-2.p-4');
+        const logoutButton = document.getElementById('logout-button');
+
+        let currentFilter = 'all';
+
+        // --- Helper: Format Date (FIXED) ---
+        function formatDate(dateString) {
+            if (!dateString) return '<span class="text-text-light">N/A</span>';
+            
+            // The FIX: Replace hyphens with slashes to parse as Local Time
+            // "2025-10-30" -> Parsed as UTC
+            // "2025/10/30" -> Parsed as Local Time
+            const date = new Date(dateString.replace(/-/g, '/'));
+
+            // Check if the date is valid after parsing
+            if (isNaN(date.getTime())) {
+                return '<span class="text-red-500">Invalid Date</span>';
+            }
+            
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric', month: 'short', day: 'numeric'
+            });
+        }
+        
+        // --- Helper: Show Form Message ---
+        function showMessage(element, message, isError = false) {
+            element.textContent = message;
+            element.className = 'text-sm text-center mt-2';
+            element.classList.add(isError ? 'text-red-600' : 'text-green-600');
+        }
+
+        // --- Main Function: Fetch and Display Inventory (UPDATED) ---
+        async function fetchInventory() {
+            try {
+                const response = await fetch(`/api/admin/inventory?filter=${currentFilter}`);
+                if (!response.ok) throw new Error('Failed to fetch inventory');
+                
+                const ingredients = await response.json();
+                
+                inventoryListBody.innerHTML = ''; // Clear loading message
+                ingredientSelect.innerHTML = '<option value="" disabled selected>-- Select an item --</option>'; // Clear and reset select
+
+                if (ingredients.length === 0) {
+                    inventoryListBody.innerHTML = `<tr><td colspan="6" class="text-center p-8 text-text-medium">No ingredients found.</td></tr>`;
+                    return;
+                }
+
+                // --- UPDATED Expiry Logic ---
+                // Get the start of today (midnight) in local time
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                // Get the start of the day after tomorrow (for "a day or so")
+                const twoDaysFromNow = new Date(today);
+                twoDaysFromNow.setDate(twoDaysFromNow.getDate() + 2);
+                // This will find items expiring today or tomorrow
+
+                ingredients.forEach(item => {
+                    // --- 1. Populate Table Row ---
+                    const row = document.createElement('tr');
+                    
+                    const isLowStock = parseFloat(item.quantity_in_stock) <= parseFloat(item.reorder_level);
+                    
+                    // --- UPDATED Date Parsing ---
+                    const expiryDate = item.expiry_date ? new Date(item.expiry_date.replace(/-/g, '/')) : null;
+                    let isExpiring = false;
+                    let isExpired = false;
+
+                    // Check if date is valid before comparing
+                    if (expiryDate && !isNaN(expiryDate.getTime())) {
+                        // isExpiring = expires today or tomorrow
+                        isExpiring = expiryDate >= today && expiryDate < twoDaysFromNow;
+                        // isExpired = expired before today
+                        isExpired = expiryDate < today;
+                    }
+
+                    let stockClass = '';
+                    if (isLowStock) stockClass = 'font-bold text-amber-600';
+                    if (parseFloat(item.quantity_in_stock) <= 0) stockClass = 'font-bold text-red-600';
+
+                    // --- UPDATED Expiry Class Logic ---
+                    let expiryClass = '';
+                    if (isExpiring) {
+                        expiryClass = 'font-bold text-red-600'; // Expiring soon
+                    } else if (isExpired) {
+                        expiryClass = 'font-bold text-gray-400 line-through'; // Already expired
+                    }
+
+                    row.innerHTML = `
+                        <td class="font-bold">${item.name}</td>
+                        <td class="${stockClass}">${item.quantity_in_stock}</td>
+                        <td>${item.unit}</td>
+                        <td class="text-text-medium">${item.reorder_level}</td>
+                        <td class="${expiryClass}">${formatDate(item.expiry_date)}</td>
+                        <td>
+                            <button class="btn-danger btn-delete" data-id="${item.ingredient_id}" data-name="${item.name}">
+                                Delete
+                            </button>
+                        </td>
+                    `;
+                    inventoryListBody.appendChild(row);
+
+                    // --- 2. Populate Select Dropdown ---
+                    if (currentFilter === 'all') { // Only populate select with all items
+                        const option = document.createElement('option');
+                        option.value = item.ingredient_id;
+                        option.textContent = `${item.name} (${item.quantity_in_stock} ${item.unit})`;
+                        ingredientSelect.appendChild(option);
+                    }
+                });
+                
+                // Re-populate select if filter is not 'all'
+                if (currentFilter !== 'all') {
+                    const allItemsResponse = await fetch('/api/admin/inventory?filter=all');
+                    const allIngredients = await allItemsResponse.json();
+                    allIngredients.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item.ingredient_id;
+                        option.textContent = `${item.name} (${item.quantity_in_stock} ${item.unit})`;
+                        ingredientSelect.appendChild(option);
+                    });
+                }
+
+            } catch (error) {
+                console.error('Error fetching inventory:', error);
+                inventoryListBody.innerHTML = `<tr><td colspan="6" class="text-center p-8 text-red-500">Error loading inventory.</td></tr>`;
+            }
+        }
+
+        // --- Event Handler: Add Ingredient ---
+        addIngredientForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            addBtn.disabled = true;
+            addBtn.textContent = 'Adding...';
+            
+            const formData = new FormData(addIngredientForm);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/api/admin/inventory/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                showMessage(addFormMessage, result.message || result.error, !result.success);
+                if (result.success) {
+                    addIngredientForm.reset();
+                    fetchInventory(); // Refresh list
+                }
+            } catch (err) {
+                showMessage(addFormMessage, 'A network error occurred.', true);
+            } finally {
+                addBtn.disabled = false;
+                addBtn.textContent = 'Add Ingredient';
+            }
+        });
+
+        // --- Event Handler: Update Stock ---
+        updateStockForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            updateBtn.disabled = true;
+            updateBtn.textContent = 'Updating...';
+            
+            const formData = new FormData(updateStockForm);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/api/admin/inventory/update-stock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                showMessage(updateFormMessage, result.message || result.error, !result.success);
+                if (result.success) {
+                    updateStockForm.reset();
+                    fetchInventory(); // Refresh list
+                }
+            } catch (err) {
+                showMessage(updateFormMessage, 'A network error occurred.', true);
+            } finally {
+                updateBtn.disabled = false;
+                updateBtn.textContent = 'Update Stock';
+            }
+        });
+
+        // --- Event Handler: Delete Ingredient ---
+        inventoryListBody.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('btn-delete')) {
+                const id = e.target.dataset.id;
+                const name = e.target.dataset.name;
+                
+                if (confirm(`Are you sure you want to delete "${name}"? This cannot be undone.`)) {
+                    try {
+                        const response = await fetch('/api/admin/inventory/delete', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ ingredient_id: id })
+                        });
+                        const result = await response.json();
+                        
+                        if (!result.success) {
+                            alert(`Error: ${result.error}`);
+                        } else {
+                            fetchInventory(); // Refresh list
+                        }
+                    } catch (err) {
+                        alert('A network error occurred.');
+                    }
+                }
+            }
+        });
+
+        // --- Event Handler: Filter Buttons ---
+        filterBtnContainer.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                // Remove active from all
+                filterBtnContainer.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+                // Add active to clicked
+                e.target.classList.add('active');
+                // Set filter and fetch
+                currentFilter = e.target.dataset.filter;
+                fetchInventory();
+            }
+        });
+        
+        // --- Logout Button ---
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                window.location.href = '/logout';
+            });
+        }
+
+        // --- Initial Load ---
+        fetchInventory();
+    });
+</script>
+</body>
+</html>

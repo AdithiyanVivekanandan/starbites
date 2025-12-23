@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite - Dishes</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <style>
+        /* --- NEW CLEAN SPACESHIP THEME --- */
+        body {
+            /* Very light grey background with subtle geometric pattern */
+            background-color: #f7f8fa; /* Near white, slightly cool grey */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg fill='%23dce0e6' fill-opacity='0.3'%3E%3Cpath fill-rule='evenodd' d='M0 0h20v1H0V0zm0 2h20v1H0V2zm0 2h20v1H0V4zm0 2h20v1H0V6zm0 2h20v1H0V8zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1z'/%3E%3C/g%3E%3C/svg%3E");
+            background-attachment: fixed;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #1a202c; /* Dark text for contrast */
+        }
+        .glassmorphism {
+            /* Cleaner, brighter glass effect */
+            background: rgba(255, 255, 255, 0.75); /* More opaque white */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(200, 200, 200, 0.5); /* Subtle grey border */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); /* Softer shadow */
+        }
+         /* Text colors */
+        .text-main { color: #1a202c; } /* Dark Grey/Black */
+        .text-subtle { color: #4a5568; } /* Medium Grey */
+        .text-accent { color: #d90429; } /* Ravager Red */
+        .border-accent { border-color: #d90429; }
+        .bg-accent { background-color: #d90429; }
+        .bg-accent-hover:hover { background-color: #ef233c; } /* Lighter Red */
+
+        /* Form elements adjusted */
+        .form-checkbox, .form-radio {
+            background-color: rgba(255, 255, 255, 0.6) !important;
+            border-color: rgba(0, 0, 0, 0.2) !important;
+            color: #d90429 !important; /* Red check/dot */
+        }
+        .form-checkbox:checked, .form-radio:checked {
+            background-color: #d90429 !important;
+            border-color: #d90429 !important;
+        }
+         .form-checkbox:focus, .form-radio:focus {
+             box-shadow: 0 0 0 2px rgba(217, 4, 41, 0.3); /* Red focus */
+             outline: none;
+        }
+        /* Card styles */
+        .dish-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            color: #1a202c; /* Ensure card text is dark */
+        }
+        .dish-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 25px rgba(217, 4, 41, 0.15); /* Subtler Red shadow */
+        }
+        .dish-card.out-of-stock {
+            opacity: 0.6;
+            filter: grayscale(80%);
+            transition: opacity 0.5s ease, filter 0.5s ease;
+        }
+        
+        .dish-card.out-of-stock .add-to-cart-btn {
+            background-color: #718096; /* Medium Grey */
+            cursor: not-allowed;
+        }
+        header { position: sticky; top: 0; z-index: 50; }
+        aside { position: sticky; top: 88px; /* Adjust if header height changes */ height: calc(100vh - 100px); }
+
+        /* Notification styles */
+        #cart-notification {
+            position: fixed; bottom: 20px; right: 20px; z-index: 100;
+            padding: 1rem 1.5rem; border-radius: 0.75rem;
+            color: #1a202c; /* Dark text */
+            opacity: 0; transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            cursor: pointer; min-width: 250px; text-align: center;
+            /* Light liquid glass */
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5));
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(200, 200, 200, 0.7);
+            box-shadow: 0 8px 32px 0 rgba(217, 4, 41, 0.2); /* Red shadow */
+        }
+        #cart-notification.show { opacity: 1; transform: translateY(0); }
+        #cart-notification .text-subtle-light { color: #718096; }
+        /* --- NEW: Chatbot Styles --- */
+        #chat-popup {
+            position: fixed;
+            bottom: 80px; /* Above the button */
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            border-radius: 0.75rem; /* rounded-lg */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            z-index: 1000;
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+            transform: translateY(20px);
+            opacity: 0;
+            visibility: hidden; /* Start hidden */
+        }
+        #chat-popup.active {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible; /* Make visible when active */
+        }
+        #chat-header {
+            background-color: #d90429; /* primary */
+            color: white;
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #chat-header h3 { font-weight: 600; }
+        #chat-window {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background-color: #f7f8fa; /* background */
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem; /* space-y-3 */
+        }
+        #chat-footer {
+            padding: 0.75rem;
+            border-top: 1px solid #e2e8f0; /* border-light */
+            background-color: white;
+        }
+        .chat-message {
+            padding: 0.6rem 0.9rem;
+            border-radius: 0.75rem; /* rounded-lg */
+            max-width: 80%;
+            font-size: 0.875rem; /* text-sm */
+            line-height: 1.4;
+        }
+        .chat-message.user {
+            background-color: #d90429; /* primary */
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem; /* rounded-br-sm */
+        }
+        .chat-message.ai {
+            background-color: #e2e8f0; /* gray-200 */
+            color: #1a202c; /* text-dark */
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem; /* rounded-bl-sm */
+        }
+        .chat-message.system-error {
+             background-color: #fee2e2; /* red-100 */
+             color: #b91c1c; /* red-700 */
+             align-self: center; font-weight: 500;
+             border-radius: 0.5rem; /* rounded-md */
+        }
+
+        #chat-open-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #d90429; /* primary */
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(217, 4, 41, 0.4);
+            z-index: 999;
+            transition: transform 0.2s ease;
+        }
+        #chat-open-button:hover {
+            background-color: #ef233c; /* primary-hover */
+            transform: scale(1.1);
+        }
+
+        /* Spinner for chat */
+        @keyframes chat-spin { to { transform: rotate(360deg); } }
+        .chat-spinner {
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #09f; /* Example blue spinner */
+            border-radius: 50%;
+            width: 20px; height: 20px;
+            animation: chat-spin 1s linear infinite;
+            align-self: center; /* Center spinner in chat window */
+            margin-top: 1rem; margin-bottom: 1rem;
+        }
+         /* Hide scrollbar */
+         #chat-window::-webkit-scrollbar { display: none; }
+         #chat-window { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d90429", // Ravager Red
+                        "primary-hover": "#ef233c",
+                        "background": "#f7f8fa", // Very Light Grey background
+                        "text-dark": "#1a202c",
+                        "text-medium": "#4a5568",
+                        "text-light": "#718096",
+                    },
+                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-text-dark">
+    <div class="relative min-h-screen w-full flex flex-col items-center">
+        <header class="sticky top-0 z-50 w-full glassmorphism">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <a href="/dishes" class="flex items-center gap-2 text-text-dark flex-shrink-0">
+                 <div class="size-7 text-primary">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+                 </div>
+                 <h2 class="text-xl font-bold">StarBite</h2>
+            </a>
+            <div class="flex items-center gap-6">
+                 
+
+                 <a class="[ACTIVE_OR_INACTIVE_CLASS] text-sm font-medium transition-colors" href="/dishes">Dishes</a>
+
+                 <a href="/cart" id="cart-link" class="[ACTIVE_OR_INACTIVE_CLASS] flex items-center gap-1 text-sm font-medium transition-colors">
+                    <span class="material-symbols-outlined text-base align-middle">shopping_cart</span> Cart
+                 </a>
+
+                 <a class="[ACTIVE_OR_INACTIVE_CLASS] text-sm font-medium transition-colors" href="/profile">Profile</a>
+
+                 <button id="logout-button" class="flex items-center justify-center rounded-lg h-9 px-4 btn-primary hover:bg-primary-hover text-sm font-bold transition-colors">
+                      <span>Logout</span>
+                 </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+        <div class="w-full max-w-7xl flex flex-grow mt-6 px-4 sm:px-6 lg:px-8">
+       
+            <aside class="w-1/4 pr-8 flex-shrink-0"> 
+                <div class="glassmorphism rounded-xl p-6 h-full flex flex-col text-text-dark">
+                    <h1 class="text-lg font-bold mb-6">Filters</h1>
+                    <form id="filter-form" class="flex-grow space-y-5">
+                      
+                        <div> <p class="text-text-medium text-sm font-medium mb-2">Sort by Cost</p> <div class="space-y-2 text-text-medium"> <label class="flex items-center gap-2 cursor-pointer"> <input class="form-radio" name="sort" type="radio" value="price_asc"/> <span>Low to High</span> </label> <label class="flex items-center gap-2 cursor-pointer"> <input class="form-radio" name="sort" type="radio" value="price_desc"/> <span>High to Low</span> </label> </div> </div>
+                        <div> <p class="text-text-medium text-sm font-medium mb-2">Diet</p> <div class="space-y-2 text-text-medium"> <label class="flex items-center gap-2 cursor-pointer"> <input class="form-checkbox rounded" name="diet" type="checkbox" value="veg"/> <span>Veg</span> </label> <label class="flex items-center gap-2 cursor-pointer"> <input class="form-checkbox rounded" name="diet" type="checkbox" value="non-veg"/> <span>Non-Veg</span> </label> </div> </div>
+                        <div> <p class="text-text-medium text-sm font-medium mb-2">Spice Level</p> <div class="space-y-2 text-text-medium"> <label class="flex items-center gap-2 cursor-pointer"> <input class="form-checkbox rounded" name="spice" type="checkbox" value="mild"/> <span>Mild</span> </label> <label class="flex items-center gap-2 cursor-pointer"> <input class="form-checkbox rounded" name="spice" type="checkbox" value="medium"/> <span>Medium</span> </label> <label class="flex items-center gap-2 cursor-pointer"> <input class="form-checkbox rounded" name="spice" type="checkbox" value="spicy"/> <span>Spicy</span> </label> </div> </div>
+                        <div> <p class="text-text-medium text-sm font-medium mb-2">Popularity</p> <div class="space-y-2 text-text-medium"> <label class="flex items-center gap-2 cursor-pointer"> <input class="form-checkbox rounded" name="popularity" type="checkbox" value="bestselling"/> <span>Best-Selling</span> </label> <label class="flex items-center gap-2 cursor-pointer"> <input class="form-checkbox rounded" name="popularity" type="checkbox" value="toprated"/> <span>Most Rated</span> </label> </div> </div>
+                    </form>
+                    <div class="mt-auto pt-6 space-y-3">
+                         <button id="apply-filters-btn" class="w-full flex items-center justify-center rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold bg-accent-hover transition-colors"> Apply Filters </button>
+                         <button id="clear-filters-btn" class="w-full flex items-center justify-center rounded-lg h-10 px-4 bg-gray-200 border border-gray-300 text-text-medium text-sm font-bold hover:bg-gray-300 transition-colors"> Clear Filters </button>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="w-3/4">
+                <div class="flex flex-wrap justify-between items-center gap-3 p-4"> 
+                    <p class="text-text-dark text-3xl font-black leading-tight tracking-[-0.03em]">Explore the Menu</p> 
+                </div>
+                <div id="dishes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4">
+                     <p id="loading-message" class="text-center text-text-medium col-span-3">Loading dishes...</p>
+                </div>
+            </main>
+             <!-- Floating Chat Button -->
+    <button id="chat-open-button" aria-label="Open Chat">
+        <span class="material-symbols-outlined">chat</span>
+    </button>
+
+    <!-- Chat Popup Window -->
+    <div id="chat-popup" class=""> <!-- Initially hidden via CSS -->
+        <div id="chat-header">
+            <h3>NutriBot Assistant</h3>
+            <button id="chat-close-button" class="text-white hover:text-gray-200">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div id="chat-window">
+            <!-- Initial AI message -->
+            <div class="chat-message ai">
+                Hello! Ask me about StarBite's menu, nutrition, or how to use the site.
+            </div>
+            <!-- Loading indicator placeholder -->
+            <div id="chat-loading-spinner" class="chat-spinner hidden"></div>
+        </div>
+        <div id="chat-footer">
+            <div class="flex">
+                <input type="text" id="chat-prompt-input" class="flex-grow w-full px-3 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-1 focus:ring-primary text-sm" placeholder="Ask NutriBot...">
+                <button id="chat-send-button" class="ml-2 bg-primary text-white p-2 rounded-full hover:bg-primary-hover focus:outline-none focus:ring-1 focus:ring-primary focus:ring-opacity-50 transition-colors" aria-label="Send Message">
+                    <span class="material-symbols-outlined text-base">send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div id="cart-notification" class="">
+        Item added! <span id="added-item-name" class="font-bold"></span>
+        <div class="text-xs mt-1 text-subtle-light">(Click to view cart)</div>
+    </div>
+
+ <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const dishesContainer = document.getElementById('dishes-container');
+        const loadingMessage = document.getElementById('loading-message');
+        const applyFiltersBtn = document.getElementById('apply-filters-btn');
+        const clearFiltersBtn = document.getElementById('clear-filters-btn');
+        const filterForm = document.getElementById('filter-form');
+        const cartNotification = document.getElementById('cart-notification');
+        const addedItemNameSpan = document.getElementById('added-item-name');
+        const logoutButton = document.getElementById('logout-button');
+        let notificationTimeout;
+
+        // --- Function to Create a Dish Card (UPDATED) ---
+        function createDishCard(dish) {
+            const card = document.createElement('div');
+            // ADDED data-dish-id to the card itself
+            card.className = "dish-card flex flex-col gap-3 glassmorphism rounded-xl p-4 text-text-dark";
+            card.dataset.dishId = dish.dish_id; // <-- THIS IS NEW
+
+            const price = `₹${parseFloat(dish.price).toFixed(2)}`;
+            const imageUrl = dish.image_url || 'https://via.placeholder.com/400x300.png?text=No+Image';
+            
+            card.innerHTML = `
+                <div class="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-lg" style='background-image: url("${imageUrl}");'></div>
+                <div>
+                    <p class="dish-name text-lg font-bold">${dish.name}</p>
+                    <p class="text-text-medium text-sm font-normal leading-normal mt-1">${dish.description}</p>
+                    <div class="flex justify-between items-center mt-3">
+                        <p class="font-bold text-lg">${price}</p>
+                        <button class="add-to-cart-btn flex min-w-[84px] cursor-pointer items-center justify-center rounded-lg h-9 px-3 bg-primary text-white text-xs font-bold bg-accent-hover transition-colors" data-dish-id="${dish.dish_id}">
+                            <span>Add to Cart</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        // --- Function to Show Notification (No changes) ---
+        function showCartNotification(itemName, isError = false, message = '') {
+            clearTimeout(notificationTimeout);
+            if (isError) {
+                cartNotification.innerHTML = `<span class="font-bold text-red-700">Error:</span> ${message || 'Could not add item.'}<div class="text-xs mt-1 text-gray-500">(Check stock?)</div>`;
+                cartNotification.style.background = 'linear-gradient(135deg, rgba(255, 230, 230, 0.8), rgba(255, 200, 200, 0.5))';
+                cartNotification.style.borderColor = 'rgba(200, 100, 100, 0.7)';
+            } else {
+                cartNotification.innerHTML = `Item added! <span id="added-item-name" class="font-bold">${itemName}</span><div class="text-xs mt-1 text-subtle-light">(Click to view cart)</div>`;
+                cartNotification.style.background = 'linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5))';
+                cartNotification.style.borderColor = 'rgba(200, 200, 200, 0.7)';
+            }
+            cartNotification.classList.add('show');
+            notificationTimeout = setTimeout(() => { cartNotification.classList.remove('show'); }, 4000);
+        }
+
+        // --- Function to Fetch and Display Dishes (No changes) ---
+        function fetchDishes(queryParams = '') {
+            loadingMessage.style.display = 'block'; dishesContainer.innerHTML = ''; dishesContainer.appendChild(loadingMessage);
+            const apiUrl = `http://127.0.0.1:5000/api/dishes${queryParams}`;
+            fetch(apiUrl)
+                .then(response => { if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`); return response.json(); })
+                .then(dishes => {
+                    loadingMessage.style.display = 'none';
+                    if (dishes.length === 0) { dishesContainer.innerHTML = '<p class="text-center text-text-medium col-span-3">No dishes match filters.</p>'; }
+                    else {
+                        dishesContainer.innerHTML = '';
+                        dishes.forEach(dish => {
+                            const card = createDishCard(dish); dishesContainer.appendChild(card);
+                            const cartButton = card.querySelector('.add-to-cart-btn');
+                            cartButton.addEventListener('click', () => {
+                                const dishId = cartButton.dataset.dishId;
+                                const dishName = card.querySelector('.dish-name').textContent;
+                                console.log(`Adding dish ${dishId} (${dishName}) to cart...`);
+
+                                fetch('/api/cart/add', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ dish_id: dishId, quantity: 1 })
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        showCartNotification(dishName);
+                                    } else {
+                                        showCartNotification(dishName, true, data.error || 'Could not add item.');
+                                        console.error("Error adding to cart:", data.error);
+                                    }
+                                })
+                                .catch(err => {
+                                    showCartNotification(dishName, true, 'Network error.');
+                                    console.error("Network error adding to cart:", err);
+                                });
+                            });
+                        });
+                        
+                        // --- NEW: After fetching dishes, check their stock status ---
+                        updateStockStatus();
+                    }
+                })
+                .catch(error => { console.error('Error:', error); loadingMessage.style.display = 'none'; dishesContainer.innerHTML = '<p class="text-red-500 text-center col-span-3"><b>Error:</b> Could not load.</p>'; });
+        }
+        
+        // --- NEW: Function to check stock and update UI ---
+        async function updateStockStatus() {
+            try {
+                const response = await fetch('/api/dishes/availability');
+                if (!response.ok) return; // Fail silently
+                
+                const data = await response.json();
+                const unavailableIds = data.unavailable || [];
+                
+                const allCards = document.querySelectorAll('.dish-card');
+                
+                allCards.forEach(card => {
+                    const dishId = parseInt(card.dataset.dishId);
+                    const button = card.querySelector('.add-to-cart-btn');
+                    
+                    if (unavailableIds.includes(dishId)) {
+                        // Dish is OUT of stock
+                        card.classList.add('out-of-stock');
+                        button.disabled = true;
+                        button.querySelector('span').textContent = 'Out of Stock';
+                    } else {
+                        // Dish is IN stock
+                        card.classList.remove('out-of-stock');
+                        button.disabled = false;
+                        button.querySelector('span').textContent = 'Add to Cart';
+                    }
+                });
+                
+            } catch (error) {
+                console.error("Could not update stock status:", error);
+            }
+        }
+
+        // --- Event Listeners (No changes) ---
+        applyFiltersBtn.addEventListener('click', () => {
+            const formData = new FormData(filterForm); const params = new URLSearchParams();
+            const sortValue = formData.get('sort'); if (sortValue) { params.append('sort', sortValue); }
+            formData.getAll('diet').forEach(val => params.append('diet', val)); formData.getAll('spice').forEach(val => params.append('spice', val)); formData.getAll('popularity').forEach(val => params.append('popularity', val));
+            fetchDishes('?' + params.toString());
+        });
+        clearFiltersBtn.addEventListener('click', () => { filterForm.reset(); fetchDishes(); });
+        cartNotification.addEventListener('click', () => { window.location.href = '/cart'; });
+
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                window.location.href = '/logout';
+            });
+        }
+
+        // --- Initial Load & Timer ---
+        fetchDishes(); // Initial load
+        
+        // --- NEW: Set interval to check stock every 15 seconds ---
+        setInterval(updateStockStatus, 15000); 
+    });
+</script>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Chatbot DOM Elements ---
+            const chatOpenButton = document.getElementById('chat-open-button');
+            const chatPopup = document.getElementById('chat-popup');
+            const chatCloseButton = document.getElementById('chat-close-button');
+            const chatWindow = document.getElementById('chat-window');
+            const promptInput = document.getElementById('chat-prompt-input');
+            const sendButton = document.getElementById('chat-send-button');
+            const loadingSpinner = document.getElementById('chat-loading-spinner');
+
+            // --- Chat State ---
+            // Stores conversation history {role: 'user'/'assistant', content: '...'}
+            // System prompt is handled by the backend now.
+            let chatHistory = [];
+
+            // --- Event Listeners ---
+            if (chatOpenButton) {
+                chatOpenButton.addEventListener('click', () => {
+                    chatPopup.classList.add('active');
+                });
+            }
+
+            if (chatCloseButton) {
+                chatCloseButton.addEventListener('click', () => {
+                    chatPopup.classList.remove('active');
+                });
+            }
+
+            if (sendButton) {
+                sendButton.addEventListener('click', handleSendMessage);
+            }
+
+            if (promptInput) {
+                promptInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) { // Send on Enter, allow Shift+Enter for newline
+                        e.preventDefault(); // Prevent default newline behavior
+                        handleSendMessage();
+                    }
+                });
+            }
+
+            // --- Core Functions ---
+
+            /**
+             * Handles sending the user's message to the backend
+             */
+            async function handleSendMessage() {
+                const userPrompt = promptInput.value.trim();
+                if (!userPrompt) return;
+
+                // Add user message to UI immediately
+                addMessageToChat('user', userPrompt);
+
+                // Add user message to local history
+                chatHistory.push({ role: 'user', content: userPrompt });
+
+                // Clear input and show loading
+                promptInput.value = '';
+                if(loadingSpinner) loadingSpinner.classList.remove('hidden');
+                scrollChatToBottom();
+
+                try {
+                    // Call your Flask backend endpoint
+                    const response = await fetch('/api/chatbot', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        // Send only the prompt and history the backend needs
+                        body: JSON.stringify({
+                            prompt: userPrompt,
+                            history: chatHistory.slice(0, -1) // Send history *before* this user message
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || `HTTP error ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const aiResponse = data.response; // Assuming backend returns { "response": "..." }
+
+                    // Add AI response to UI
+                    addMessageToChat('ai', aiResponse);
+
+                    // Add AI response to local history
+                    chatHistory.push({ role: 'assistant', content: aiResponse });
+
+                } catch (error) {
+                    console.error('Error calling chatbot API:', error);
+                    addMessageToChat('system-error', `Sorry, error contacting NutriBot: ${error.message}`);
+                } finally {
+                    // Hide loading spinner
+                     if(loadingSpinner) loadingSpinner.classList.add('hidden');
+                     scrollChatToBottom(); // Scroll again after AI response
+                }
+            }
+
+            /**
+             * Adds a message bubble to the chat window UI
+             * @param {'user' | 'ai' | 'system-error'} sender
+             * @param {string} text
+             */
+            function addMessageToChat(sender, text) {
+                 if (!chatWindow) return; // Safety check
+                 
+                 // Remove spinner before adding new message
+                 const existingSpinner = chatWindow.querySelector('.chat-spinner');
+                 if (existingSpinner) existingSpinner.remove();
+
+                 const messageElement = document.createElement('div');
+                 messageElement.classList.add('chat-message', sender);
+                 messageElement.textContent = text; // Use textContent to prevent HTML injection
+
+                 chatWindow.appendChild(messageElement);
+                 scrollChatToBottom();
+
+                 // Re-add spinner if AI is still thinking (handled in handleSendMessage)
+            }
+            
+            /**
+            * Scrolls the chat window to the bottom
+            */
+            function scrollChatToBottom() {
+                 if(chatWindow) chatWindow.scrollTop = chatWindow.scrollHeight;
+            }
+
+            // --- Logout Button ---
+            const logoutButton = document.getElementById('logout-button');
+             if (logoutButton) {
+                 logoutButton.addEventListener('click', () => {
+                     window.location.href = '/logout';
+                 });
+             }
+
+        }); // End DOMContentLoaded
+    </script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite Admin - Analytics</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Use Ravager Red Theme
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d90429", "primary-hover": "#ef233c",
+                        "background": "#f7f8fa", "card-light": "#ffffff",
+                        "border-light": "#e2e8f0", "column-bg": "#f1f5f9",
+                        "text-dark": "#1a202c", "text-medium": "#4a5568", "text-light": "#718096",
+                    },
+                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem" },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { font-family: 'Space Grotesk', sans-serif; }
+        .nav-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; color: #1a202c; transition: all 0.2s ease; }
+        .nav-link:hover { background-color: #f1f5f9; }
+        .nav-link.active { background-color: #fee2e2; color: #d90429; font-weight: 600; }
+        .btn-primary { background-color: #d90429; color: white; transition: all 0.3s ease; }
+        .btn-primary:hover { background-color: #ef233c; }
+        .btn-secondary { background-color: #e2e8f0; color: #4a5568; transition: background-color 0.3s ease; }
+        .btn-secondary:hover { background-color: #cbd5e0; }
+        
+        .kpi-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+        
+        .table-wrapper { width: 100%; border-collapse: collapse; }
+        .table-wrapper th, .table-wrapper td {
+            padding: 0.75rem 1rem; text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .table-wrapper th { background-color: #f8fafc; font-size: 0.75rem; color: #4a5568; text-transform: uppercase; }
+        .table-wrapper td { font-size: 0.9rem; }
+        .table-wrapper tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body class="bg-background text-text-dark">
+<div class="flex h-screen">
+    <aside class="w-64 bg-card-light flex flex-col border-r border-border-light shadow-md">
+        <div class="flex items-center gap-3 p-4 border-b border-border-light">
+             <div class="size-7 text-primary">
+                <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+             </div>
+            <div class="flex flex-col">
+                <h1 class="text-text-dark text-lg font-bold">StarBite</h1>
+                <p class="text-text-medium text-sm">Admin Portal</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-2 py-4 space-y-2">
+            <a class="nav-link" href="/admin_dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-sm font-medium">Dashboard</span>
+            </a>
+            <a class="nav-link" href="/admin/orders">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-sm font-medium">Manage Orders</span>
+            </a>
+            <a class="nav-link" href="/admin/menu">
+                <span class="material-symbols-outlined">restaurant_menu</span>
+                <span class="text-sm font-medium">Manage Menu</span>
+            </a>
+            <a class="nav-link" href="/admin/inventory">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-sm font-medium">Manage Inventory</span>
+            </a>
+            <a class="nav-link" href="/admin/staff">
+                <span class="material-symbols-outlined">group</span>
+                <span class="text-sm font-medium">Manage Staff</span>
+            </a>
+            <a class="nav-link" href="/admin/waste">
+                <span class="material-symbols-outlined">recycling</span>
+                <span class="text-sm font-medium">Waste Management</span>
+            </a>
+            <a class="nav-link active" href="/admin/analytics">
+                <span class="material-symbols-outlined">bar_chart</span>
+                <span class="text-sm font-medium">Analytics</span>
+            </a>
+        </nav>
+        <div class="px-4 py-4 mt-auto border-t border-border-light">
+             <a href="/dishes" target="_blank" class="block text-center w-full mb-3 px-4 py-2 text-sm btn-secondary rounded-lg">View Customer Site</a>
+             <button id="logout-button" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8 bg-background flex flex-col">
+        <h1 class="text-3xl font-bold text-text-dark mb-6">Business Analytics</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="kpi-card">
+                <h3 class="text-sm font-medium text-text-medium">Today's Revenue</h3>
+                <p id="kpi-revenue" class="text-3xl font-bold text-text-dark mt-2">₹0.00</p>
+            </div>
+            <div class="kpi-card">
+                <h3 class="text-sm font-medium text-text-medium">Today's Orders</h3>
+                <p id="kpi-orders" class="text-3xl font-bold text-text-dark mt-2">0</p>
+            </div>
+            <div class="kpi-card">
+                <h3 class="text-sm font-medium text-text-medium">Total Customers</h3>
+                <p id="kpi-customers" class="text-3xl font-bold text-text-dark mt-2">0</p>
+            </div>
+        </div>
+        
+        <div class="bg-card-light p-6 rounded-lg shadow-sm border border-border-light mb-6">
+            <h2 class="text-xl font-bold mb-4">Revenue (Last 7 Days)</h2>
+            <div class="h-96 w-full">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-card-light rounded-lg shadow-sm border border-border-light">
+                <h2 class="text-xl font-bold p-6 border-b border-border-light">Top 5 Best-Selling Dishes</h2>
+                <div class="overflow-x-auto">
+                    <table class="table-wrapper">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Dish</th>
+                                <th>Total Sold</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-dishes-body">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="bg-card-light rounded-lg shadow-sm border border-border-light">
+                <h2 class="text-xl font-bold p-6 border-b border-border-light">Top 5 Wasted Ingredients</h2>
+                <div class="overflow-x-auto">
+                    <table class="table-wrapper">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Ingredient</th>
+                                <th>Total Wasted</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-waste-body">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Element References ---
+        const kpiRevenue = document.getElementById('kpi-revenue');
+        const kpiOrders = document.getElementById('kpi-orders');
+        const kpiCustomers = document.getElementById('kpi-customers');
+        const topDishesBody = document.getElementById('top-dishes-body');
+        const topWasteBody = document.getElementById('top-waste-body');
+        const salesChartCanvas = document.getElementById('salesChart');
+        const logoutButton = document.getElementById('logout-button');
+        let salesChart; // To hold the chart instance
+
+        // --- Helper: Format currency ---
+        function formatCurrency(value) {
+            return `₹${parseFloat(value || 0).toFixed(2)}`;
+        }
+
+        // --- Main Function to Fetch and Render Data ---
+        async function fetchAnalyticsData() {
+            try {
+                const response = await fetch('/api/admin/analytics-data');
+                if (!response.ok) throw new Error('Failed to fetch analytics');
+                
+                const data = await response.json();
+
+                // 1. Populate KPI Cards
+                kpiRevenue.textContent = formatCurrency(data.kpis.revenue);
+                kpiOrders.textContent = data.kpis.orders;
+                kpiCustomers.textContent = data.kpis.customers;
+
+                // 2. Populate Top Dishes Table
+                topDishesBody.innerHTML = ''; // Clear
+                if (data.top_dishes.length > 0) {
+                    data.top_dishes.forEach((item, index) => {
+                        const row = `
+                            <tr>
+                                <td class="font-bold text-text-medium">${index + 1}</td>
+                                <td class="font-bold">${item.name}</td>
+                                <td>${item.total_sold}</td>
+                            </tr>
+                        `;
+                        topDishesBody.innerHTML += row;
+                    });
+                } else {
+                    topDishesBody.innerHTML = '<tr><td colspan="3" class="text-center p-4 text-text-medium">No sales data yet.</td></tr>';
+                }
+                
+                // 3. Populate Top Waste Table
+                topWasteBody.innerHTML = ''; // Clear
+                if (data.top_waste.length > 0) {
+                    data.top_waste.forEach((item, index) => {
+                        const row = `
+                            <tr>
+                                <td class="font-bold text-text-medium">${index + 1}</td>
+                                <td class="font-bold">${item.name}</td>
+                                <td>${item.total_wasted} ${item.unit}</td>
+                            </tr>
+                        `;
+                        topWasteBody.innerHTML += row;
+                    });
+                } else {
+                    topWasteBody.innerHTML = '<tr><td colspan="3" class="text-center p-4 text-text-medium">No waste data yet.</td></tr>';
+                }
+
+                // 4. Render Sales Chart
+                if (salesChart) {
+                    salesChart.destroy(); // Destroy old chart if it exists
+                }
+                const ctx = salesChartCanvas.getContext('2d');
+                salesChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.sales_chart.labels,
+                        datasets: [{
+                            label: 'Revenue (₹)',
+                            data: data.sales_chart.values,
+                            backgroundColor: 'rgba(217, 4, 41, 0.1)',
+                            borderColor: '#d90429', // Ravager Red
+                            borderWidth: 2,
+                            pointBackgroundColor: '#d90429',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) { return '₹' + value; }
+                                }
+                            }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error("Error fetching analytics:", error);
+                document.querySelector('main').innerHTML = '<p class="text-center text-red-500">Error loading analytics data.</p>';
+            }
+        }
+
+        // --- Logout Button ---
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                window.location.href = '/logout';
+            });
+        }
+
+        // --- Initial Load ---
+        fetchAnalyticsData();
+    });
+</script>
+</body>
+</html>

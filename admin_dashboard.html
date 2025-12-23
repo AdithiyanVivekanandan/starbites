@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script>
+        // Use Ravager Red Theme
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d90429", // Ravager Red
+                        "primary-hover": "#ef233c",
+                        "background": "#f7f8fa", // Light Grey background
+                        "card-light": "#ffffff",
+                        "border-light": "#e2e8f0",
+                        "text-dark": "#1a202c",
+                        "text-medium": "#4a5568",
+                        "text-light": "#718096",
+                    },
+                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem" },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { font-family: 'Space Grotesk', sans-serif; }
+        .nav-link {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.5rem 0.75rem; border-radius: 0.5rem;
+            color: #1a202c; /* text-dark */
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .nav-link:hover {
+            background-color: #f1f5f9; /* gray-100 */
+        }
+        .nav-link.active {
+            background-color: #fee2e2; /* red-100 */
+            color: #d90429; /* primary */
+            font-weight: 600;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(200, 200, 200, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-radius: 0.75rem;
+        }
+        .btn-primary { background-color: #d90429; color: white; transition: all 0.3s ease; }
+        .btn-primary:hover { background-color: #ef233c; transform: scale(1.03); }
+        .btn-secondary { background-color: #e2e8f0; color: #4a5568; transition: background-color 0.3s ease; }
+        .btn-secondary:hover { background-color: #cbd5e0; }
+        
+        /* Alert Styles */
+        .alert-item { border-bottom: 1px solid #e2e8f0; }
+        .alert-item:last-child { border-bottom: none; }
+        .alert-icon {
+            flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 9999px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .alert-icon.waste { background-color: #fffbeb; color: #d97706; } /* Yellow */
+        .alert-icon.stock { background-color: #fee2e2; color: #dc2626; } /* Red */
+    </style>
+</head>
+<body class="bg-background text-text-dark">
+<div class="flex h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-card-light flex flex-col border-r border-border-light shadow-md">
+        <!-- Logo -->
+        <div class="flex items-center gap-3 p-4 border-b border-border-light">
+             <div class="size-7 text-primary">
+                 <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+             </div>
+            <div class="flex flex-col">
+                <h1 class="text-text-dark text-lg font-bold">StarBite</h1>
+                <p class="text-text-medium text-sm">Admin Portal</p>
+            </div>
+        </div>
+        <!-- Navigation -->
+        <nav class="flex-1 px-2 py-4 space-y-2">
+            <a class="nav-link active" href="/admin_dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-sm font-medium">Dashboard</span>
+            </a>
+            <a class="nav-link" href="/admin/orders">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-sm font-medium">Manage Orders</span>
+            </a>
+            <a class="nav-link" href="/admin/menu">
+                <span class="material-symbols-outlined">restaurant_menu</span>
+                <span class="text-sm font-medium">Manage Menu</span>
+            </a>
+            <a class="nav-link" href="/admin/inventory">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-sm font-medium">Manage Inventory</span>
+            </a>
+            <a class="nav-link" href="/admin/staff">
+                <span class="material-symbols-outlined">group</span>
+                <span class="text-sm font-medium">Manage Staff</span>
+            </a>
+            <a class="nav-link" href="/admin/waste">
+                <span class="material-symbols-outlined">recycling</span>
+                <span class="text-sm font-medium">Waste Management</span>
+            </a>
+            <a class="nav-link" href="/admin/analytics">
+                <span class="material-symbols-outlined">bar_chart</span>
+                <span class="text-sm font-medium">Analytics</span>
+            </a>
+        </nav>
+        <!-- Footer / Logout -->
+        <div class="px-4 py-4 mt-auto border-t border-border-light">
+             <a href="/dishes" target="_blank" class="block text-center w-full mb-3 px-4 py-2 text-sm btn-secondary rounded-lg">View Customer Site</a>
+             <button id="logout-button" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 overflow-y-auto p-8 bg-background">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="text-3xl font-bold text-text-dark mb-6">Admin Dashboard</h1>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="glass-card rounded-xl p-6">
+                    <p class="text-text-medium text-base font-medium">Today's Revenue</p>
+                    <p class="text-text-dark tracking-tight text-3xl font-bold" id="stat-revenue">Loading...</p>
+                </div>
+                <div class="glass-card rounded-xl p-6">
+                    <p class="text-text-medium text-base font-medium">Today's Orders</p>
+                    <p class="text-text-dark tracking-tight text-3xl font-bold" id="stat-orders">Loading...</p>
+                </div>
+                <div class="glass-card rounded-xl p-6">
+                    <p class="text-text-medium text-base font-medium">New Customers</p>
+                    <p class="text-text-dark tracking-tight text-3xl font-bold" id="stat-customers">Loading...</p>
+                </div>
+                 <div class="glass-card rounded-xl p-6">
+                    <p class="text-text-medium text-base font-medium">Low Stock Items</p>
+                    <p class="text-text-dark tracking-tight text-3xl font-bold text-accent" id="stat-low-stock">Loading...</p>
+                </div>
+            </div>
+
+            <!-- Columns for Live Feeds -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Critical Alerts -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="text-lg font-semibold text-text-dark mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-accent">campaign</span>
+                        Critical Alerts
+                    </h3>
+                    <div id="alerts-container" class="space-y-3 max-h-96 overflow-y-auto">
+                        <p id="alerts-loading" class="text-text-medium text-sm">Loading alerts...</p>
+                    </div>
+                </div>
+
+                <!-- Live Order Feed -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="text-lg font-semibold text-text-dark mb-4">Live Order Feed</h3>
+                    <div id="live-orders-feed" class="space-y-3 max-h-96 overflow-y-auto">
+                        <p id="orders-loading" class="text-text-medium text-sm">Waiting for new orders...</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Element References ---
+        // Stats
+        const statRevenue = document.getElementById('stat-revenue');
+        const statOrders = document.getElementById('stat-orders');
+        const statCustomers = document.getElementById('stat-customers'); // Assuming this exists for new customers
+        const statLowStock = document.getElementById('stat-low-stock'); // Assuming this exists
+
+        // Alerts
+        const alertsContainer = document.getElementById('alerts-container'); // Assuming this exists
+        const alertsLoading = document.getElementById('alerts-loading');     // Assuming this exists
+
+        // Live Orders
+        // Make sure you have ONE element with this ID in your HTML, e.g., <ul id="live-orders-list"></ul>
+        const liveOrdersList = document.getElementById('live-orders-list'); 
+
+        // General
+        const logoutButton = document.getElementById('logout-button');
+
+        // --- Helper: Format currency ---
+        function formatCurrency(value) {
+            return `₹${parseFloat(value || 0).toFixed(2)}`;
+        }
+
+        // --- Function to fetch dashboard summary ---
+        async function loadDashboardSummary() {
+            try {
+                const response = await fetch('/api/admin/dashboard-summary');
+                if (!response.ok) throw new Error('Failed to load summary');
+                
+                const data = await response.json();
+
+                // Update Stats (Check if elements exist before updating)
+                if(statRevenue) statRevenue.textContent = formatCurrency(data.stats.revenue);
+                if(statOrders) statOrders.textContent = data.stats.orders || 0;
+                if(statCustomers) statCustomers.textContent = data.stats.newCustomers || 0; // Correct key from API
+                if(statLowStock) statLowStock.textContent = data.stats.lowStockCount || 0;
+
+                // Update Alerts (Check if elements exist before updating)
+                if(alertsContainer) {
+                    if(alertsLoading) alertsLoading.style.display = 'none'; // Hide loading indicator
+                    alertsContainer.innerHTML = ''; // Clear previous alerts
+
+                    if (data.alerts && data.alerts.length > 0) {
+                        data.alerts.forEach(alert => {
+                            const isWaste = alert.type === 'waste';
+                            const alertDiv = document.createElement('div');
+                            alertDiv.className = `alert-item flex items-start gap-3 p-3 border-b border-border-light last:border-b-0`;
+                            // Add specific styling/icons based on alert type
+                            const icon = isWaste ? 'hourglass_disabled' : 'inventory_2';
+                            const iconColor = isWaste ? 'text-orange-600' : 'text-amber-600'; // Example colors
+
+                            alertDiv.innerHTML = `
+                                <div class="alert-icon mt-1 ${iconColor}">
+                                    <span class="material-symbols-outlined text-base">${icon}</span>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-text-dark">${alert.title}</p>
+                                    <p class="text-sm text-text-medium">${alert.message}</p>
+                                </div>
+                            `;
+                            alertsContainer.appendChild(alertDiv);
+                        });
+                    } else {
+                        alertsContainer.innerHTML = '<p class="text-text-medium text-sm p-3">No critical alerts. System normal.</p>';
+                    }
+                }
+
+            } catch (err) {
+                console.error("Error loading dashboard summary:", err);
+                // Optionally display an error message for stats/alerts if elements exist
+                if(alertsContainer) alertsContainer.innerHTML = '<p class="text-red-500 text-sm p-3">Could not load alerts.</p>';
+            }
+        }
+
+        // --- Function to fetch live orders ---
+        async function loadLiveOrders() {
+            // Check if the list element exists before fetching
+            if (!liveOrdersList) {
+                console.error("Element with ID 'live-orders-list' not found for live orders.");
+                return; 
+            }
+
+            try {
+                const response = await fetch('/api/admin/live-orders');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                liveOrdersList.innerHTML = ''; // Clear previous orders
+
+                if (data.orders && data.orders.length > 0) {
+                    data.orders.forEach(order => {
+                        const li = document.createElement('li');
+                        // Example styling - adjust classes as needed for your design
+                        li.className = 'flex justify-between items-center py-3 px-4 border-b border-border-light last:border-b-0 hover:bg-red-50 transition-colors duration-150'; 
+                        li.innerHTML = `
+                            <div>
+                                <span class="font-bold text-primary">#${order.id}</span>
+                                <span class="text-sm text-text-medium ml-2">(${order.itemCount} items)</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-bold text-text-dark">₹${parseFloat(order.total).toFixed(2)}</span>
+                                <span class="block text-xs text-text-light">${order.time_ago}</span>
+                            </div>
+                        `;
+                        liveOrdersList.appendChild(li);
+                    });
+                } else {
+                    liveOrdersList.innerHTML = '<li class="text-center text-text-medium py-4 px-4">No live orders right now.</li>';
+                }
+
+            } catch (error) {
+                console.error('Error fetching live orders:', error);
+                // Display error within the list itself
+                liveOrdersList.innerHTML = '<li class="text-center text-red-500 py-4 px-4">Error loading live orders.</li>';
+            }
+        }
+
+        // --- Logout Button Handler ---
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                window.location.href = '/logout';
+            });
+        }
+
+        // --- Initial Load & Polling ---
+        loadDashboardSummary(); // Load summary on page load
+        loadLiveOrders();       // Load live orders on page load
+
+        // Poll for new data periodically
+        setInterval(loadDashboardSummary, 30000); // Refresh summary every 30 seconds
+        setInterval(loadLiveOrders, 15000);      // Refresh live orders every 15 seconds
+
+    }); // End of DOMContentLoaded
+</script>
+</body>
+</html>
+

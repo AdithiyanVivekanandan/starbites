@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite - Your Cart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+        /* --- Clean Spaceship Interior Theme --- */
+        body {
+            background-color: #f7f8fa; /* Near white, slightly cool grey */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg fill='%23dce0e6' fill-opacity='0.3'%3E%3Cpath fill-rule='evenodd' d='M0 0h20v1H0V0zm0 2h20v1H0V2zm0 2h20v1H0V4zm0 2h20v1H0V6zm0 2h20v1H0V8zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1z'/%3E%3C/g%3E%3C/svg%3E");
+            background-attachment: fixed;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #1a202c; /* Dark text */
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(200, 200, 200, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        /* Liquid glass for summary */
+        .liquid-glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5));
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(200, 200, 200, 0.7);
+            box-shadow: 0 8px 32px 0 rgba(217, 4, 41, 0.15); /* Red shadow */
+        }
+        /* Text colors */
+        .text-main { color: #1a202c; }
+        .text-subtle { color: #4a5568; }
+        .text-accent { color: #d90429; }
+        .border-accent { border-color: #d90429; }
+        .bg-accent { background-color: #d90429; }
+        .hover\:bg-accent-hover:hover { background-color: #ef233c; } /* Lighter Red */
+
+        /* Form elements */
+         .form-input-qty {
+             background: rgba(255, 255, 255, 0.6);
+             border: 1px solid rgba(0, 0, 0, 0.1);
+             border-radius: 0.375rem; /* rounded-md */
+         }
+         .form-input-qty:focus {
+             border-color: #d90429;
+             box-shadow: 0 0 0 2px rgba(217, 4, 41, 0.3);
+             outline: none;
+         }
+        /* Button Styles */
+        .btn-primary { background-color: #d90429; color: white; transition: background-color 0.3s ease; }
+        .btn-primary:hover { background-color: #ef233c; }
+        .btn-secondary { background-color: #e2e8f0; color: #4a5568; transition: background-color 0.3s ease; }
+        .btn-secondary:hover { background-color: #cbd5e0; }
+        .btn-danger-outline { color: #a0aec0; transition: color 0.3s ease; }
+        .btn-danger-outline:hover { color: #d90429; } /* Red hover for remove */
+
+    </style>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#d90429", // Ravager Red
+              "primary-hover": "#ef233c",
+              "background": "#f7f8fa", // Light Grey background
+              "text-dark": "#1a202c",
+              "text-medium": "#4a5568",
+              "text-light": "#718096",
+            },
+            fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-background text-text-dark">
+    <div class="relative min-h-screen w-full">
+        <!-- Header -->
+        <header class="sticky top-0 z-50 w-full glassmorphism">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <a href="/dishes" class="flex items-center gap-2 text-text-dark flex-shrink-0">
+                 <div class="size-7 text-primary">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+                 </div>
+                 <h2 class="text-xl font-bold">StarBite</h2>
+            </a>
+            <div class="flex items-center gap-6">
+                
+
+                 <a class="[ACTIVE_OR_INACTIVE_CLASS] text-sm font-medium transition-colors" href="/dishes">Dishes</a>
+
+                 <a href="/cart" id="cart-link" class="[ACTIVE_OR_INACTIVE_CLASS] flex items-center gap-1 text-sm font-medium transition-colors">
+                    <span class="material-symbols-outlined text-base align-middle">shopping_cart</span> Cart
+                 </a>
+
+                 <a class="[ACTIVE_OR_INACTIVE_CLASS] text-sm font-medium transition-colors" href="/profile">Profile</a>
+
+                 <button id="logout-button" class="flex items-center justify-center rounded-lg h-9 px-4 btn-primary hover:bg-primary-hover text-sm font-bold transition-colors">
+                      <span>Logout</span>
+                 </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+        <!-- Main Content -->
+        <main class="pt-10 pb-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-5xl mx-auto"> 
+                <div class="mb-8">
+                    <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-text-dark">Your Cart</h1>
+                </div>
+
+               
+                <div class="glassmorphism rounded-xl shadow-lg overflow-hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3">
+
+                      
+                        <div class="md:col-span-2 p-6 border-b md:border-b-0 md:border-r border-gray-300/50">
+                            <h2 class="text-xl font-bold text-text-dark mb-4">Items</h2>
+                            <div class="space-y-4" id="cart-items-container">
+                             
+                                <div class="text-center py-10 text-text-medium hidden" id="empty-cart-message">
+                                    <span class="material-symbols-outlined text-6xl text-gray-400">production_quantity_limits</span>
+                                    <p class="mt-4 text-lg font-medium">Your cart is empty.</p>
+                                    <p class="text-sm">Explore the menu to add some delicious items!</p>
+                                    <a href="/dishes" class="mt-4 inline-flex items-center justify-center rounded-lg h-10 px-5 btn-primary text-sm font-bold">Explore Menu</a>
+                                </div>
+
+                             
+                                <div class="cart-item flex items-center gap-4 py-3 border-b border-gray-200/50 last:border-b-0">
+                                    <img class="aspect-square rounded-md w-16 h-16 object-cover flex-shrink-0" src="https://via.placeholder.com/150/d90429/ffffff?text=DISH" alt="Dish Name" />
+                                    <div class="flex-grow">
+                                        <p class="font-bold text-text-dark">Sample Dish Name</p>
+                                        <p class="text-sm text-text-medium">₹150.00</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-text-dark flex-shrink-0">
+                                        <button class="qty-decrease text-lg font-bold flex h-7 w-7 items-center justify-center rounded-full btn-secondary text-text-medium hover:bg-gray-300">-</button>
+                                        <input class="quantity-input text-base font-medium w-10 p-1 text-center form-input-qty text-text-dark" min="1" type="number" value="1"/>
+                                        <button class="qty-increase text-lg font-bold flex h-7 w-7 items-center justify-center rounded-full btn-secondary text-text-medium hover:bg-gray-300">+</button>
+                                    </div>
+                                    <button class="remove-item-btn btn-danger-outline ml-2 flex-shrink-0">
+                                        <span class="material-symbols-outlined text-xl">delete</span>
+                                    </button>
+                                </div>
+                             
+
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-1 p-6">
+
+                            <div class="liquid-glass rounded-lg p-5 sticky top-28">
+                                <h2 class="text-xl font-bold mb-5 text-text-dark">Order Summary</h2>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between text-sm text-text-medium">
+                                        <p>Subtotal</p>
+                                        <p id="cart-subtotal">₹0.00</p>
+                                    </div>
+                                    <div class="flex justify-between text-sm text-text-medium">
+                                        <p>Taxes (5%)</p>  
+                                        <p id="cart-taxes">₹0.00</p>
+                                    </div>
+                                    <div class="flex justify-between text-sm text-text-medium">
+                                        <p>Delivery Fee</p>
+                                        <p id="cart-delivery">₹0.00</p> 
+                                    </div>
+                                    <div class="border-t border-gray-400/50 my-3"></div>
+                                    <div class="flex justify-between text-lg font-bold text-text-dark">
+                                        <p>Total</p>
+                                        <p id="cart-total">₹0.00</p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a class="w-full flex items-center justify-center rounded-lg h-11 px-5 btn-primary text-base font-bold tracking-wide transform hover:scale-105 transition-all duration-300" href="/checkout">
+                                        Proceed to Checkout
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const emptyCartMessage = document.getElementById('empty-cart-message');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const taxesEl = document.getElementById('cart-taxes');
+            const deliveryEl = document.getElementById('cart-delivery');
+            const totalEl = document.getElementById('cart-total');
+
+            const TAX_RATE = 0.05; // 5% Example
+            const DELIVERY_FEE = 40.00; // Example fee
+
+            // --- Function to create HTML for a single cart item ---
+            function createCartItemRow(item) {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item flex items-center gap-4 py-3 border-b border-gray-200/50 last:border-b-0';
+                itemDiv.dataset.itemId = item.dish_id; // Use dish_id from backend
+
+                const itemPrice = parseFloat(item.price);
+                const imageUrl = item.image_url || 'https://via.placeholder.com/150/d90429/ffffff?text=DISH';
+
+                itemDiv.innerHTML = `
+                    <img class="aspect-square rounded-md w-16 h-16 object-cover flex-shrink-0" src="${imageUrl}" alt="${item.name}" />
+                    <div class="flex-grow">
+                        <p class="font-bold text-text-dark">${item.name}</p>
+                        <p class="text-sm text-text-medium">₹${itemPrice.toFixed(2)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-text-dark flex-shrink-0">
+                        <button class="qty-decrease text-lg font-bold flex h-7 w-7 items-center justify-center rounded-full btn-secondary text-text-medium hover:bg-gray-300" data-item-id="${item.dish_id}">-</button>
+                        <input class="quantity-input text-base font-medium w-10 p-1 text-center form-input-qty text-text-dark" min="1" type="number" value="${item.quantity}" data-item-id="${item.dish_id}"/>
+                        <button class="qty-increase text-lg font-bold flex h-7 w-7 items-center justify-center rounded-full btn-secondary text-text-medium hover:bg-gray-300" data-item-id="${item.dish_id}">+</button>
+                    </div>
+                    <button class="remove-item-btn btn-danger-outline ml-2 flex-shrink-0" data-item-id="${item.dish_id}">
+                        <span class="material-symbols-outlined text-xl">delete</span>
+                    </button>
+                `;
+
+                // Add event listeners for buttons within this specific row
+                itemDiv.querySelector('.qty-decrease').addEventListener('click', handleQuantityChange);
+                itemDiv.querySelector('.qty-increase').addEventListener('click', handleQuantityChange);
+                itemDiv.querySelector('.quantity-input').addEventListener('change', handleQuantityInputChange);
+                itemDiv.querySelector('.remove-item-btn').addEventListener('click', handleRemoveItem);
+
+                return itemDiv;
+            }
+
+            // --- Function to update the Order Summary totals ---
+            function updateOrderSummary(cartDataItems) {
+                 if (!cartDataItems || cartDataItems.length === 0) {
+                     subtotalEl.textContent = '₹0.00'; taxesEl.textContent = '₹0.00';
+                     deliveryEl.textContent = '₹0.00'; totalEl.textContent = '₹0.00'; return;
+                 }
+                 const subtotal = cartDataItems.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
+                 const taxes = subtotal * TAX_RATE;
+                 const currentDeliveryFee = cartDataItems.length > 0 ? DELIVERY_FEE : 0;
+                 const total = subtotal + taxes + currentDeliveryFee;
+                 subtotalEl.textContent = `₹${subtotal.toFixed(2)}`; taxesEl.textContent = `₹${taxes.toFixed(2)}`;
+                 deliveryEl.textContent = `₹${currentDeliveryFee.toFixed(2)}`; totalEl.textContent = `₹${total.toFixed(2)}`;
+            }
+
+            // --- Function to render the cart items ---
+             function renderCartItems(cartDataItems) {
+                 cartItemsContainer.querySelectorAll('.cart-item').forEach(el => el.remove());
+                 if (cartDataItems && cartDataItems.length > 0) {
+                     emptyCartMessage.classList.add('hidden');
+                     cartDataItems.forEach(item => {
+                         const itemRow = createCartItemRow(item);
+                         cartItemsContainer.appendChild(itemRow);
+                     });
+                 } else {
+                     emptyCartMessage.classList.remove('hidden');
+                 }
+                 updateOrderSummary(cartDataItems);
+             }
+
+            // --- Function to fetch cart data and render the page ---
+            function loadCart() {
+                emptyCartMessage.classList.remove('hidden');
+                cartItemsContainer.querySelectorAll('.cart-item').forEach(el => el.remove());
+                updateOrderSummary(null);
+
+                fetch('/api/cart')
+                    .then(response => {
+                        if (!response.ok) throw new Error('Network response was not ok');
+                        return response.json();
+                    })
+                    .then(cartData => { renderCartItems(cartData.items); })
+                    .catch(error => {
+                        console.error('Error loading cart:', error);
+                        // Make sure empty message is hidden if error message shown
+                        emptyCartMessage.classList.add('hidden');
+                        cartItemsContainer.innerHTML = '<p class="text-red-500 text-center">Could not load cart data.</p>';
+                        updateOrderSummary(null);
+                    });
+            }
+
+             // --- Event Handlers for item interactions ---
+             function handleQuantityChange(event) {
+                 const button = event.target.closest('button');
+                 const itemRow = button.closest('.cart-item');
+                 const input = itemRow.querySelector('.quantity-input');
+                 const itemId = input.dataset.itemId;
+                 let currentQuantity = parseInt(input.value);
+                 let newQuantity;
+                 if (button.classList.contains('qty-decrease')) { newQuantity = Math.max(1, currentQuantity - 1); }
+                 else if (button.classList.contains('qty-increase')) { newQuantity = currentQuantity + 1; }
+                 if (newQuantity !== currentQuantity) { updateCartItemQuantity(itemId, newQuantity, input); }
+             }
+            function handleQuantityInputChange(event) {
+                const input = event.target;
+                const itemId = input.dataset.itemId;
+                let newQuantity = parseInt(input.value);
+                if (isNaN(newQuantity) || newQuantity < 1) { newQuantity = 1; input.value = newQuantity; }
+                updateCartItemQuantity(itemId, newQuantity, input);
+            }
+
+            // --- Function to send update request to backend ---
+            function updateCartItemQuantity(itemId, quantity, inputElement) {
+                 console.log(`Update item ${itemId} to quantity ${quantity}`);
+                 inputElement.disabled = true;
+                 fetch('/api/cart/update', {
+                     method: 'POST', headers: {'Content-Type': 'application/json'},
+                     body: JSON.stringify({ item_id: itemId, quantity: quantity })
+                 })
+                 .then(response => {
+                     inputElement.disabled = false;
+                     if (!response.ok) { throw new Error(`HTTP error ${response.status}`); }
+                     return response.json();
+                 })
+                 .then(updatedCartData => { renderCartItems(updatedCartData.items); })
+                 .catch(error => {
+                     inputElement.disabled = false; console.error('Error updating quantity:', error);
+                     alert("Error updating quantity. Please try again."); loadCart();
+                  });
+            }
+
+             function handleRemoveItem(event) {
+                 const button = event.target.closest('button');
+                 const itemId = button.dataset.itemId;
+                 const itemRow = button.closest('.cart-item');
+                 console.log(`Remove item ${itemId}`);
+                 itemRow.style.opacity = '0.5';
+                 fetch('/api/cart/remove', {
+                     method: 'POST', headers: {'Content-Type': 'application/json'},
+                     body: JSON.stringify({ item_id: itemId })
+                 })
+                 .then(response => { if (!response.ok) { throw new Error(`HTTP error ${response.status}`); } return response.json(); })
+                 .then(updatedCartData => { renderCartItems(updatedCartData.items); })
+                 .catch(error => {
+                     itemRow.style.opacity = '1'; console.error('Error removing item:', error);
+                     alert("Error removing item. Please try again."); loadCart();
+                 });
+             }
+
+            // --- Initial Load ---
+            loadCart();
+        });
+        const logoutButton = document.getElementById('logout-button');
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                // Optionally send a request to backend if needed,
+                // but for session-based auth, just redirecting is often enough.
+                // fetch('/api/logout', { method: 'POST' }).then(...)
+                window.location.href = '/logout'; // Redirect to the Flask logout route
+            });
+        }
+    </script>
+</body>
+</html>

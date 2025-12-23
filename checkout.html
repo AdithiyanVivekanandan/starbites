@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Checkout - StarBite</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+    <style>
+        /* --- Clean Spaceship Interior Theme --- */
+        body {
+            background-color: #f7f8fa; /* Near white, slightly cool grey */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg fill='%23dce0e6' fill-opacity='0.3'%3E%3Cpath fill-rule='evenodd' d='M0 0h20v1H0V0zm0 2h20v1H0V2zm0 2h20v1H0V4zm0 2h20v1H0V6zm0 2h20v1H0V8zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1zm0 2h20v1H0v-1z'/%3E%3C/g%3E%3C/svg%3E");
+            background-attachment: fixed;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #1a202c; /* Dark text */
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(200, 200, 200, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        /* Text colors */
+        .text-main { color: #1a202c; }
+        .text-subtle { color: #4a5568; }
+        .text-accent { color: #d90429; }
+        .border-accent { border-color: #d90429; }
+        .bg-accent { background-color: #d90429; }
+        .hover\:bg-accent-hover:hover { background-color: #ef233c; }
+
+        /* Form elements */
+        .form-input {
+             background-color: rgba(255, 255, 255, 0.6) !important;
+             border-color: rgba(0, 0, 0, 0.2) !important;
+             color: #1a202c !important; /* Ensure text is dark */
+             border-radius: 0.375rem; /* rounded-md */
+        }
+         .form-input:focus {
+             border-color: #d90429 !important;
+             box-shadow: 0 0 0 2px rgba(217, 4, 41, 0.3);
+             outline: none;
+        }
+        .form-radio {
+             color: #d90429 !important; /* Red dot */
+             border-color: rgba(0, 0, 0, 0.3) !important;
+        }
+        .form-radio:focus {
+             box-shadow: 0 0 0 2px rgba(217, 4, 41, 0.3);
+             outline: none;
+        }
+        .form-radio:checked {
+             border-color: #d90429 !important;
+             background-image: url('data:image/svg+xml,%3csvg viewBox=%270 0 16 16%27 fill=%27%23d90429%27 xmlns=%27http://www.w3.org/2000/svg%27%3e%3ccircle cx=%278%27 cy=%278%27 r=%273%27/%3e%3c/svg%3e'); /* Red inner circle */
+        }
+        /* Button Styles */
+        .btn-primary { background-color: #d90429; color: white; transition: background-color 0.3s ease, transform 0.2s ease; }
+        .btn-primary:hover { background-color: #ef233c; transform: scale(1.03); }
+        .btn-secondary { background-color: #e2e8f0; color: #4a5568; transition: background-color 0.3s ease; }
+        .btn-secondary:hover { background-color: #cbd5e0; }
+
+        /* Address card styling */
+        .address-card.selected {
+            border-color: #d90429; /* Red border when selected */
+            box-shadow: 0 0 0 2px rgba(217, 4, 41, 0.3);
+        }
+    </style>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#d90429", // Ravager Red
+              "primary-hover": "#ef233c",
+              "background": "#f7f8fa", // Light Grey background
+              "text-dark": "#1a202c",
+              "text-medium": "#4a5568",
+              "text-light": "#718096",
+            },
+            fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-background text-text-dark">
+    <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+        <div class="layout-container flex h-full grow flex-col">
+           <header class="sticky top-0 z-50 w-full glassmorphism">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <a href="/dishes" class="flex items-center gap-2 text-text-dark flex-shrink-0">
+                 <div class="size-7 text-primary">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+                 </div>
+                 <h2 class="text-xl font-bold">StarBite</h2>
+            </a>
+            <div class="flex items-center gap-6">
+              
+                 <a class="[ACTIVE_OR_INACTIVE_CLASS] text-sm font-medium transition-colors" href="/dishes">Dishes</a>
+
+                 <a href="/cart" id="cart-link" class="[ACTIVE_OR_INACTIVE_CLASS] flex items-center gap-1 text-sm font-medium transition-colors">
+                    <span class="material-symbols-outlined text-base align-middle">shopping_cart</span> Cart
+                 </a>
+
+                 <a class="[ACTIVE_OR_INACTIVE_CLASS] text-sm font-medium transition-colors" href="/profile">Profile</a>
+
+                 <button id="logout-button" class="flex items-center justify-center rounded-lg h-9 px-4 btn-primary hover:bg-primary-hover text-sm font-bold transition-colors">
+                      <span>Logout</span>
+                 </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+            <main class="px-4 md:px-10 lg:px-20 xl:px-40 flex flex-1 justify-center py-5 mt-5">
+                <div class="layout-content-container flex flex-col w-full max-w-6xl">
+                    <div class="flex flex-wrap justify-between gap-3 p-4">
+                        <p class="text-4xl font-black leading-tight tracking-[-0.033em] text-text-dark">Checkout</p>
+                    </div>
+                        <div id="payment-animation-overlay" class="fixed inset-0 bg-black/70 flex items-center justify-center z-[100] hidden">
+    <div class="text-center text-white p-8 rounded-lg">
+        
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-primary mx-auto mb-4"></div>
+        <p class="text-lg font-medium">Processing Payment...</p>
+        <p class="text-sm text-gray-300">Please wait...</p>
+    </div>
+</div>
+                     <div id="checkout-message-area" class="px-4 py-2 mb-4 text-sm rounded-lg text-center hidden"></div>
+
+                    <div class="flex flex-col lg:flex-row gap-8 w-full mt-4">
+                        <div class="w-full lg:w-3/5 space-y-6">
+                            <div class="glassmorphism rounded-xl p-6">
+                                <h2 class="text-xl font-bold mb-4 text-text-dark">Select Delivery Address</h2>
+                               
+                                <div class="flex flex-col gap-3 mb-4" id="saved-addresses">
+                                
+                                    <label class="address-card flex items-start gap-3 rounded-lg p-3 cursor-pointer transition-all duration-300 border-2 border-transparent hover:border-gray-300">
+                                        <input class="form-radio mt-1 flex-shrink-0" name="delivery_address" type="radio" value="1" data-address-details='{"id": 1, "line1": "Placeholder St", "city": "City", "pincode": "00000"}'/>
+                                        <div class="flex grow flex-col text-sm">
+                                            <p class="font-medium text-text-dark">Placeholder Name</p>
+                                            <p class="text-text-medium">123 Placeholder St, Apt 4B</p>
+                                            <p class="text-text-medium">Cityville, ST 12345</p>
+                                        </div>
+                                    </label>
+                                    
+                                </div>
+                                <button class="flex items-center justify-center gap-1 rounded-md h-9 px-3 btn-secondary text-sm font-bold" id="add-address-btn">
+                                    <span class="material-symbols-outlined text-lg">add</span>
+                                    <span class="truncate">Add New Address</span>
+                                </button>
+                               
+                               <form class="hidden space-y-3 mt-4" id="new-address-form">
+    <input type="hidden" name="addr_id" id="edit-address-id">
+
+    <input class="w-full form-input p-2 text-sm" name="addr_line1" placeholder="Address Line 1" type="text" required/>
+    <input class="w-full form-input p-2 text-sm" name="addr_line2" placeholder="Address Line 2 (Optional)" type="text"/>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input class="w-full form-input p-2 text-sm" name="addr_city" placeholder="City" type="text" required/>
+        <input class="w-full form-input p-2 text-sm" name="addr_pincode" placeholder="Pincode" type="text" required/>
+        <input class="w-full form-input p-2 text-sm" name="addr_state" placeholder="State" type="text" required/>
+    </div>
+    <input class="w-full form-input p-2 text-sm" name="addr_landmark" placeholder="Landmark (Optional)" type="text"/>
+
+    <div class="pt-2">
+        <p class="text-sm font-medium text-text-medium mb-1">Address Type:</p>
+        <div class="flex items-center gap-4 text-sm text-text-medium">
+            <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="addr_type" value="Home" class="form-radio" checked> Home
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="addr_type" value="Work" class="form-radio"> Work
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="addr_type" value="Other" class="form-radio"> Other
+            </label>
+        </div>
+    </div>
+
+    <div class="flex justify-end pt-2">
+    
+    <button type="submit" id="save-address-btn" class="flex items-center justify-center rounded-md h-9 px-5 btn-primary text-sm font-bold">
+        Save Address
+    </button>
+</div>
+</form>
+                            </div>
+
+                            <div class="glassmorphism rounded-xl p-6">
+                                <h2 class="text-xl font-bold mb-4 text-text-dark">Review Items</h2>
+                                <div class="space-y-3" id="checkout-items-container">
+                                 
+                                    <div class="flex items-center gap-3 py-2 border-b border-gray-200/50 last:border-b-0">
+                                        <img alt="Item Name" class="w-12 h-12 rounded-md object-cover flex-shrink-0" src="https://via.placeholder.com/100/d90429/ffffff?text=DISH"/>
+                                        <div class="flex-grow">
+                                            <p class="font-medium text-text-dark text-sm">Sample Dish</p>
+                                            <p class="text-xs text-text-medium">Qty: 1 @ ₹150.00</p>
+                                        </div>
+                                        <p class="font-medium text-text-dark text-sm">₹150.00</p>
+                                    </div>
+                              
+                                    <p id="loading-items-msg" class="text-text-medium text-sm">Loading items...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-full lg:w-2/5">
+                            <div class="sticky top-24 space-y-6">
+                                <div class="glassmorphism rounded-xl p-6 space-y-4">
+                                    <h3 class="text-xl font-bold text-text-dark">Price Details</h3>
+                                    <div class="space-y-2 text-sm">
+                                        <div class="flex justify-between text-text-medium">
+                                            <span>Subtotal</span>
+                                            <span id="summary-subtotal">₹0.00</span>
+                                        </div>
+                                        <div class="flex justify-between text-text-medium">
+                                            <span>Taxes (Est. 5%)</span>
+                                            <span id="summary-taxes">₹0.00</span>
+                                        </div>
+                                        <div class="flex justify-between text-text-medium">
+                                            <span>Delivery Fee</span>
+                                             
+                                            <span id="summary-delivery">₹40.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="border-t border-gray-300/50 my-4"></div>
+                                    <div class="flex justify-between font-bold text-lg text-text-dark">
+                                        <span>Total Amount</span>
+                                        <span id="summary-total">₹40.00</span>
+                                    </div>
+                                    <button id="place-order-btn" class="w-full flex items-center justify-center rounded-lg h-11 px-6 btn-primary text-base font-bold tracking-wide transform hover:scale-103 transition-all duration-300">
+                                        Place Order
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+
+   <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Element references ---
+            const savedAddressesContainer = document.getElementById('saved-addresses');
+            const addAddressBtn = document.getElementById('add-address-btn');
+            const newAddressForm = document.getElementById('new-address-form');
+            // Get saveAddressBtn reference using querySelector within the form for safety
+            // const saveAddressBtn = newAddressForm.querySelector('#save-address-btn'); // Can define later too
+            const editAddressIdInput = document.getElementById('edit-address-id'); // Make sure this input exists in the HTML form
+            const checkoutItemsContainer = document.getElementById('checkout-items-container');
+            const loadingItemsMsg = document.getElementById('loading-items-msg');
+            const subtotalEl = document.getElementById('summary-subtotal');
+            const taxesEl = document.getElementById('summary-taxes');
+            const deliveryEl = document.getElementById('summary-delivery');
+            const totalEl = document.getElementById('summary-total');
+            const placeOrderBtn = document.getElementById('place-order-btn');
+            const messageArea = document.getElementById('checkout-message-area');
+
+            // --- Constants ---
+            const TAX_RATE = 0.05;
+            const DELIVERY_FEE = 40.00;
+
+            // --- State Variables ---
+            let currentCartItems = [];
+            let selectedAddressId = null;
+            let allAddresses = []; // Store all fetched addresses
+
+            // --- Function Definitions ---
+
+            // Function to display addresses (includes type and Edit button)
+            function renderAddresses(addresses) {
+                savedAddressesContainer.innerHTML = '';
+                selectedAddressId = null;
+                allAddresses = addresses;
+                let defaultAddressExists = addresses.some(addr => addr.is_default);
+
+                if (!addresses || addresses.length === 0) {
+                    savedAddressesContainer.innerHTML = '<p class="text-text-medium text-sm mb-3">No saved addresses found.</p>';
+                    // Show form if no addresses exist
+                    newAddressForm.classList.remove('hidden');
+                    addAddressBtn.classList.add('hidden');
+                    if(editAddressIdInput) editAddressIdInput.value = ''; // Ensure we are adding
+                    const saveBtn = newAddressForm.querySelector('#save-address-btn');
+                    if(saveBtn) saveBtn.textContent = 'Save Address';
+                    return;
+                }
+
+                addresses.forEach((addr, index) => {
+                    const shouldSelect = addr.is_default || (!defaultAddressExists && index === 0);
+                    const addressCard = document.createElement('label');
+                    addressCard.className = `address-card flex items-start gap-3 rounded-lg p-3 cursor-pointer transition-all duration-300 border-2 border-transparent hover:border-gray-300 ${shouldSelect ? 'selected' : ''}`;
+                    addressCard.innerHTML = `
+                        <input class="form-radio mt-1 flex-shrink-0" name="delivery_address" type="radio" value="${addr.address_id}" ${shouldSelect ? 'checked' : ''}/>
+                        <div class="flex grow flex-col text-sm">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-medium text-text-dark">${addr.address_type || 'Home'}</span>
+                                ${addr.is_default ? '<span class="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded">Default</span>' : ''}
+                            </div>
+                            <p class="text-text-dark">${addr.address_line1}</p>
+                            ${addr.address_line2 ? `<p class="text-text-medium">${addr.address_line2}</p>` : ''}
+                            <p class="text-text-medium">${addr.city}, ${addr.state} - ${addr.pincode}</p>
+                            ${addr.landmark ? `<p class="text-xs text-text-light">Near ${addr.landmark}</p>` : ''}
+                        </div>
+                        <button type="button" class="edit-address-btn text-text-medium hover:text-primary text-sm ml-auto flex-shrink-0 p-1" data-address-id="${addr.address_id}">
+                            <span class="material-symbols-outlined text-base align-middle">edit</span>
+                        </button>
+                    `;
+                    // Radio change listener
+                    const radio = addressCard.querySelector('input[type="radio"]');
+                    radio.addEventListener('change', () => {
+                        document.querySelectorAll('.address-card').forEach(card => card.classList.remove('selected'));
+                        if (radio.checked) {
+                            addressCard.classList.add('selected');
+                            selectedAddressId = parseInt(radio.value); console.log("Selected Address ID:", selectedAddressId);
+                        }
+                    });
+                    // Edit button listener
+                    const editBtn = addressCard.querySelector('.edit-address-btn');
+                    editBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        handleEditAddressClick(addr.address_id);
+                    });
+
+                    savedAddressesContainer.appendChild(addressCard);
+                    if (shouldSelect) { selectedAddressId = addr.address_id; console.log("Initial Selected Address ID:", selectedAddressId); }
+                });
+                // Ensure add button is visible if addresses were loaded and form is hidden
+                if (newAddressForm.classList.contains('hidden')) {
+                     addAddressBtn.classList.remove('hidden');
+                }
+            }
+
+            // Function to handle Edit button click
+            function handleEditAddressClick(addressId) {
+                 console.log("Editing address ID:", addressId);
+                 const addressToEdit = allAddresses.find(addr => addr.address_id === addressId);
+                 if (!addressToEdit) { console.error("Address data not found for ID:", addressId); return; }
+                 console.log("Address data found:", addressToEdit);
+
+                 const setInputValue = (selector, value) => {
+                     const element = newAddressForm.querySelector(selector);
+                     if (element) { element.value = value || ''; console.log(`Set ${selector} to:`, element.value); }
+                     else { console.error(`Element not found for selector: ${selector}`); }
+                 };
+
+                 if(editAddressIdInput) editAddressIdInput.value = addressToEdit.address_id; // Check if element exists
+                 setInputValue('[name="addr_line1"]', addressToEdit.address_line1);
+                 setInputValue('[name="addr_line2"]', addressToEdit.address_line2);
+                 setInputValue('[name="addr_city"]', addressToEdit.city);
+                 setInputValue('[name="addr_pincode"]', addressToEdit.pincode);
+                 setInputValue('[name="addr_state"]', addressToEdit.state);
+                 setInputValue('[name="addr_landmark"]', addressToEdit.landmark);
+
+                 try {
+                     const addressType = addressToEdit.address_type || 'Home';
+                     const typeSelector = `input[name="addr_type"][value="${addressType}"]`;
+                     const typeRadio = newAddressForm.querySelector(typeSelector);
+                     if (typeRadio) { typeRadio.checked = true; console.log(`Set type radio: ${addressType}`); }
+                     else {
+                         console.error(`Type radio not found: ${typeSelector}`);
+                         const homeRadio = newAddressForm.querySelector('input[name="addr_type"][value="Home"]');
+                         if (homeRadio) homeRadio.checked = true;
+                     }
+                 } catch (e) { console.error("Error setting type radio:", e); }
+
+                 newAddressForm.classList.remove('hidden');
+                 addAddressBtn.classList.add('hidden');
+                 const saveBtn = newAddressForm.querySelector('#save-address-btn');
+                 if(saveBtn) saveBtn.textContent = 'Update Address'; // Check if button exists
+                 hideMessage();
+                 window.scrollTo({ top: newAddressForm.offsetTop - 100, behavior: 'smooth' });
+             }
+
+            // Function to display cart items
+            function renderCartItems(items) {
+                 if(loadingItemsMsg) loadingItemsMsg.style.display = 'none';
+                 checkoutItemsContainer.innerHTML = '';
+                 if (!items || items.length === 0) {
+                     checkoutItemsContainer.innerHTML = '<p class="text-text-medium text-sm">Your cart is empty.</p>';
+                     if(placeOrderBtn) { placeOrderBtn.disabled = true; placeOrderBtn.classList.add('opacity-50', 'cursor-not-allowed'); }
+                     return;
+                 }
+                 if(placeOrderBtn) { placeOrderBtn.disabled = false; placeOrderBtn.classList.remove('opacity-50', 'cursor-not-allowed'); }
+
+                 items.forEach(item => {
+                     const itemPrice = parseFloat(item.price);
+                     const totalItemPrice = itemPrice * item.quantity;
+                     const imageUrl = item.image_url || 'https://via.placeholder.com/100/d90429/ffffff?text=DISH';
+                     const itemDiv = document.createElement('div');
+                     itemDiv.className = 'flex items-center gap-3 py-2 border-b border-gray-200/50 last:border-b-0';
+                     itemDiv.innerHTML = `
+                         <img alt="${item.name}" class="w-12 h-12 rounded-md object-cover flex-shrink-0" src="${imageUrl}"/>
+                         <div class="flex-grow"> <p class="font-medium text-text-dark text-sm">${item.name}</p> <p class="text-xs text-text-medium">Qty: ${item.quantity} @ ₹${itemPrice.toFixed(2)}</p> </div>
+                         <p class="font-medium text-text-dark text-sm">₹${totalItemPrice.toFixed(2)}</p>
+                     `;
+                     checkoutItemsContainer.appendChild(itemDiv);
+                  });
+            }
+
+            // Function to update summary
+            function updateSummary(items) {
+                let subtotal = 0;
+                if (items && items.length > 0) {
+                     subtotal = items.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
+                }
+                const taxes = subtotal * TAX_RATE;
+                const currentDeliveryFee = subtotal > 0 ? DELIVERY_FEE : 0; // Only charge if items exist
+                const total = subtotal + taxes + currentDeliveryFee;
+
+                if(subtotalEl) subtotalEl.textContent = `₹${subtotal.toFixed(2)}`;
+                if(taxesEl) taxesEl.textContent = `₹${taxes.toFixed(2)}`;
+                if(deliveryEl) deliveryEl.textContent = `₹${currentDeliveryFee.toFixed(2)}`;
+                if(totalEl) totalEl.textContent = `₹${total.toFixed(2)}`;
+            }
+
+            // Function to show/hide messages
+             function showMessage(text, isError = false) {
+                 if (!messageArea) return; // Add check
+                 messageArea.textContent = text;
+                 messageArea.className = `px-4 py-2 mb-4 text-sm rounded-lg text-center ${isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`;
+                 messageArea.classList.remove('hidden');
+             }
+             function hideMessage() {
+                 if (!messageArea) return; // Add check
+                 messageArea.classList.add('hidden'); messageArea.textContent = '';
+             }
+
+            // --- Load Initial Data Function ---
+            function loadCheckoutData() {
+                 hideMessage();
+                 loadAddresses();
+                 loadCartItems();
+            }
+
+            // --- Helper: Load Addresses ---
+            function loadAddresses() {
+                 if (!savedAddressesContainer) return; // Add check
+                 fetch('/api/addresses')
+                     .then(res => res.ok ? res.json() : Promise.reject('Failed addresses'))
+                     .then(data => renderAddresses(data.addresses || []))
+                     .catch(err => { console.error("Addr Load Err:", err); savedAddressesContainer.innerHTML = '<p class="text-red-500 text-sm">Err load addresses.</p>'; });
+            }
+            // --- Helper: Load Cart Items ---
+            function loadCartItems() {
+                 if (!checkoutItemsContainer) return; // Add check
+                 fetch('/api/cart')
+                     .then(res => res.ok ? res.json() : Promise.reject('Failed cart'))
+                     .then(data => { currentCartItems = data.items || []; renderCartItems(currentCartItems); updateSummary(currentCartItems); })
+                     .catch(err => { console.error("Cart Load Err:", err); checkoutItemsContainer.innerHTML = '<p class="text-red-500 text-sm">Err load cart.</p>'; updateSummary([]); });
+            }
+
+            // --- Event Listeners ---
+            if (addAddressBtn) { // Check if button exists
+                addAddressBtn.addEventListener('click', () => {
+                    if(editAddressIdInput) editAddressIdInput.value = '';
+                    if(newAddressForm) {
+                        newAddressForm.reset();
+                        const defaultTypeRadio = newAddressForm.querySelector('input[name="addr_type"][value="Home"]');
+                        if (defaultTypeRadio) defaultTypeRadio.checked = true;
+                        newAddressForm.classList.remove('hidden');
+                    }
+                    addAddressBtn.classList.add('hidden');
+                    const saveBtn = newAddressForm.querySelector('#save-address-btn');
+                    if(saveBtn) saveBtn.textContent = 'Save Address';
+                    hideMessage();
+                });
+            }
+
+            // Handle Add/Update Address Form Submission
+            if (newAddressForm) { // Check if form exists
+                newAddressForm.addEventListener('submit', (e) => {
+                     e.preventDefault(); hideMessage();
+                     const saveButton = newAddressForm.querySelector('#save-address-btn'); // Find button inside handler
+                     if (!saveButton) { console.error("Save button not found!"); return; } // Check again
+
+                     saveButton.disabled = true;
+                     const isEditing = editAddressIdInput && !!editAddressIdInput.value; // Check edit input exists
+                     saveButton.textContent = isEditing ? 'Updating...' : 'Saving...';
+                     const formData = new FormData(newAddressForm);
+                     const addressData = {
+                        address_line1: formData.get('addr_line1'), address_line2: formData.get('addr_line2') || null,
+                        city: formData.get('addr_city'), pincode: formData.get('addr_pincode'),
+                        state: formData.get('addr_state'), landmark: formData.get('addr_landmark') || null,
+                        address_type: formData.get('addr_type') || 'Home',
+                     };
+                     let apiUrl = '/api/addresses/add'; let method = 'POST';
+                     if (isEditing) {
+                         apiUrl = '/api/addresses/update'; method = 'PUT';
+                         addressData.address_id = parseInt(editAddressIdInput.value);
+                         console.log("Updating address:", addressData);
+                     } else { console.log("Adding address:", addressData); }
+
+                     fetch(apiUrl, { method: method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(addressData) })
+                     .then(response => response.json().then(data => ({ ok: response.ok, data })))
+                     .then(({ ok, data }) => {
+                         if(ok && data.success) {
+                             showMessage(isEditing ? 'Address updated!' : 'Address saved!', false);
+                             loadAddresses(); // Reload addresses
+                             newAddressForm.classList.add('hidden'); // Hide form
+                             if(addAddressBtn) addAddressBtn.classList.remove('hidden'); // Show add button
+                             newAddressForm.reset(); // Reset form
+                             if(editAddressIdInput) editAddressIdInput.value = ''; // Clear edit ID
+                         } else { showMessage(data.message || `Failed to ${isEditing ? 'update' : 'save'} address.`, true); }
+                     })
+                     .catch(err => { console.error("Save/Update Err:", err); showMessage(`Network error ${isEditing ? 'updating' : 'saving'}.`, true); })
+                     .finally(() => { // Use the 'saveButton' reference from inside handler
+                         if(saveButton) {
+                            saveButton.disabled = false;
+                            saveButton.textContent = 'Save Address'; // Reset text
+                         }
+                      });
+                 });
+             }
+
+            // Handle Place Order Button Click
+            if (placeOrderBtn) { // Check if button exists
+                 // Handle Place Order Button Click (UPDATED with Animation)
+             placeOrderBtn.addEventListener('click', () => {
+                 hideMessage();
+                 const selectedRadio = document.querySelector('input[name="delivery_address"]:checked');
+                 if (!selectedRadio) { showMessage('Please select a delivery address.', true); return; }
+                 selectedAddressId = parseInt(selectedRadio.value);
+                 if (!currentCartItems || currentCartItems.length === 0) { showMessage('Your cart is empty.', true); return; }
+
+                 console.log("Placing order Address ID:", selectedAddressId);
+                 if (placeOrderBtn) { placeOrderBtn.disabled = true; placeOrderBtn.classList.add('opacity-50', 'cursor-not-allowed'); }
+                 // placeOrderBtn.textContent = 'Placing Order...'; // Remove this line
+
+                 // --- NEW: Show Animation ---
+                 const animationOverlay = document.getElementById('payment-animation-overlay');
+                 if (animationOverlay) animationOverlay.classList.remove('hidden');
+                 // --- END NEW ---
+
+                 // Simulate payment processing delay (3-5 seconds)
+                 setTimeout(() => {
+                     // --- Send fetch request AFTER delay ---
+                     fetch('/api/place_order', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ address_id: selectedAddressId }) })
+                     .then(response => response.json().then(data => ({ ok: response.ok, status: response.status, data })))
+                     .then(({ ok, status, data }) => {
+                         if (ok && data.success && data.order_id) {
+                             // Success: Hide animation, show message, redirect
+                             if (animationOverlay) animationOverlay.classList.add('hidden');
+                             showMessage('Order placed! Redirecting to tracking...');
+                             // Redirect to the Order Tracking page (we'll create this route next)
+                             window.location.href = `/order/${data.order_id}`;
+                         } else {
+                             // Error: Hide animation, show error, re-enable button
+                             if (animationOverlay) animationOverlay.classList.add('hidden');
+                             showMessage(data.error || `Order failed (Status: ${status}). Stock issue?`, true);
+                             placeOrderBtn.disabled = false;
+                             // placeOrderBtn.textContent = 'Place Order'; // Reset button text if needed
+                         }
+                     })
+                     .catch(err => {
+                          // Network Error: Hide animation, show error, re-enable button
+                          if (animationOverlay) animationOverlay.classList.add('hidden');
+                          console.error("Place Order Err:", err); showMessage('Network error placing order.', true);
+                          placeOrderBtn.disabled = false;
+                          // placeOrderBtn.textContent = 'Place Order';
+                     });
+                }, 3500); // Simulate 3.5 second payment processing
+             });
+             }
+
+            // --- Initial Load ---
+            loadCheckoutData();
+        });
+    </script>
+</body>
+</html>

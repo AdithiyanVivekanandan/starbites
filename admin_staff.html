@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite Admin - Manage Staff</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script>
+        // Use Ravager Red Theme (Same as your other pages)
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d90429", "primary-hover": "#ef233c",
+                        "background": "#f7f8fa", "card-light": "#ffffff",
+                        "border-light": "#e2e8f0", "column-bg": "#f1f5f9",
+                        "text-dark": "#1a202c", "text-medium": "#4a5568", "text-light": "#718096",
+                    },
+                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem" },
+                },
+            },
+        };
+    </script>
+    <style>
+        /* Same nav-link styles as your other pages */
+        body { font-family: 'Space Grotesk', sans-serif; }
+        .nav-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; color: #1a202c; transition: all 0.2s ease; }
+        .nav-link:hover { background-color: #f1f5f9; }
+        .nav-link.active { background-color: #fee2e2; color: #d90429; font-weight: 600; }
+        .btn-primary { background-color: #d90429; color: white; transition: all 0.3s ease; }
+        .btn-primary:hover { background-color: #ef233c; }
+        .btn-primary:disabled { background-color: #fca5a5; cursor: not-allowed; }
+        
+        /* Form styles */
+        .form-input {
+            width: 100%; border-radius: 0.5rem; border: 1px solid #e2e8f0;
+            padding: 0.6rem 0.8rem; font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus { border-color: #d90429; box-shadow: 0 0 0 2px #fee2e2; outline: none; }
+        .form-label { font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; display: block; }
+
+        /* Table styles */
+        .staff-table { width: 100%; border-collapse: collapse; }
+        .staff-table th, .staff-table td {
+            padding: 0.75rem 1rem; text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .staff-table th {
+            background-color: #f8fafc; font-size: 0.875rem;
+            color: #4a5568; text-transform: uppercase;
+        }
+        .staff-table td { font-size: 0.9rem; }
+        .role-badge {
+            padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.75rem;
+            font-weight: 600; text-transform: capitalize;
+        }
+    </style>
+</head>
+<body class="bg-background text-text-dark">
+<div class="flex h-screen">
+    <aside class="w-64 bg-card-light flex flex-col border-r border-border-light shadow-md">
+        <div class="flex items-center gap-3 p-4 border-b border-border-light">
+             <div class="size-7 text-primary">
+                <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+             </div>
+            <div class="flex flex-col">
+                <h1 class="text-text-dark text-lg font-bold">StarBite</h1>
+                <p class="text-text-medium text-sm">Admin Portal</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-2 py-4 space-y-2">
+            <a class="nav-link" href="/admin_dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-sm font-medium">Dashboard</span>
+            </a>
+            <a class="nav-link" href="/admin/orders">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-sm font-medium">Manage Orders</span>
+            </a>
+            <a class="nav-link" href="/admin/menu">
+                <span class="material-symbols-outlined">restaurant_menu</span>
+                <span class="text-sm font-medium">Manage Menu</span>
+            </a>
+            <a class="nav-link" href="/admin/inventory">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-sm font-medium">Manage Inventory</span>
+            </a>
+            <a class="nav-link active" href="/admin/staff">
+                <span class="material-symbols-outlined">group</span>
+                <span class="text-sm font-medium">Manage Staff</span>
+            </a>
+            <a class="nav-link" href="/admin/waste">
+                <span class="material-symbols-outlined">recycling</span>
+                <span class="text-sm font-medium">Waste Management</span>
+            </a>
+            <a class="nav-link" href="/admin/analytics">
+                <span class="material-symbols-outlined">bar_chart</span>
+                <span class="text-sm font-medium">Analytics</span>
+            </a>
+        </nav>
+        <div class="px-4 py-4 mt-auto border-t border-border-light">
+             <a href="/dishes" target="_blank" class="block text-center w-full mb-3 px-4 py-2 text-sm btn-secondary rounded-lg">View Customer Site</a>
+             <button id="logout-button" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8 bg-background flex flex-col">
+        <h1 class="text-3xl font-bold text-text-dark mb-6">Staff Management</h1>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-1 bg-card-light p-6 rounded-lg shadow-sm border border-border-light h-fit">
+                <h2 class="text-xl font-bold mb-4">Create New Staff</h2>
+                <form id="create-staff-form" class="space-y-4">
+                    <div>
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" id="name" name="name" class="form-input" required />
+                    </div>
+                    <div>
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-input" required />
+                    </div>
+                    <div>
+                        <label for="password" class="form-label">Temporary Password</label>
+                        <input type="password" id="password" name="password" class="form-input" required />
+                    </div>
+                    <div>
+                        <label for="role" class="form-label">Assign Role</label>
+                        <select id="role" name="role" class="form-input" required>
+                            <option value="" disabled selected>-- Select a role --</option>
+                            <option value="manager">Manager</option>
+                            <option value="chef">Chef</option>
+                            <option value="cashier">Cashier</option>
+                            <option value="delivery">Delivery</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="create-btn" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                        Create Staff Member
+                    </button>
+                    <div id="form-message" class="text-sm text-center mt-2"></div>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-card-light rounded-lg shadow-sm border border-border-light">
+                <h2 class="text-xl font-bold p-6 border-b border-border-light">Current Staff Members</h2>
+                <div class="overflow-x-auto">
+                    <table class="staff-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staff-list-body">
+                            <tr>
+                                <td colspan="4" class="text-center p-8 text-text-medium">
+                                    Loading staff...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const staffListBody = document.getElementById('staff-list-body');
+        const createStaffForm = document.getElementById('create-staff-form');
+        const createBtn = document.getElementById('create-btn');
+        const formMessage = document.getElementById('form-message');
+        const logoutButton = document.getElementById('logout-button');
+
+        // Role-specific colors for badges
+        const roleColors = {
+            'admin': 'bg-red-100 text-red-800',
+            'manager': 'bg-purple-100 text-purple-800',
+            'chef': 'bg-amber-100 text-amber-800',
+            'cashier': 'bg-blue-100 text-blue-800',
+            'delivery': 'bg-green-100 text-green-800'
+        };
+
+        // --- Function to fetch and display staff ---
+        async function fetchStaffList() {
+            try {
+                const response = await fetch('/api/admin/staff-list');
+                if (!response.ok) throw new Error('Failed to fetch staff');
+                
+                const staffList = await response.json();
+                
+                staffListBody.innerHTML = ''; // Clear loading message
+
+                if (staffList.length === 0) {
+                    staffListBody.innerHTML = '<tr><td colspan="4" class="text-center p-8 text-text-medium">No staff members found.</td></tr>';
+                    return;
+                }
+
+                staffList.forEach(staff => {
+                    const row = document.createElement('tr');
+                    
+                    // Format date to be more readable
+                    const joinedDate = new Date(staff.created_at).toLocaleDateString('en-US', {
+                        year: 'numeric', month: 'short', day: 'numeric'
+                    });
+
+                    // Get color or default
+                    const badgeColor = roleColors[staff.role] || 'bg-gray-100 text-gray-800';
+
+                    row.innerHTML = `
+                        <td>${staff.name}</td>
+                        <td>${staff.email}</td>
+                        <td>
+                            <span class="role-badge ${badgeColor}">
+                                ${staff.role}
+                            </span>
+                        </td>
+                        <td>${joinedDate}</td>
+                    `;
+                    staffListBody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error('Error fetching staff:', error);
+                staffListBody.innerHTML = '<tr><td colspan="4" class="text-center p-8 text-red-500">Error loading staff list.</td></tr>';
+            }
+        }
+
+        // --- Function to handle form submission ---
+        async function handleCreateStaff(e) {
+            e.preventDefault();
+            
+            // Show loading state
+            createBtn.disabled = true;
+            createBtn.textContent = 'Creating...';
+            formMessage.textContent = '';
+            formMessage.className = 'text-sm text-center mt-2';
+
+            const formData = new FormData(createStaffForm);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/api/admin/create-staff', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    formMessage.textContent = result.message;
+                    formMessage.classList.add('text-green-600');
+                    createStaffForm.reset(); // Clear the form
+                    fetchStaffList(); // Refresh the staff list
+                } else {
+                    formMessage.textContent = result.error || 'An unknown error occurred.';
+                    formMessage.classList.add('text-red-600');
+                }
+
+            } catch (error) {
+                console.error('Error creating staff:', error);
+                formMessage.textContent = 'A network error occurred. Please try again.';
+                formMessage.classList.add('text-red-600');
+            } finally {
+                // Restore button
+                createBtn.disabled = false;
+                createBtn.textContent = 'Create Staff Member';
+            }
+        }
+
+        // --- Logout Button ---
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                window.location.href = '/logout';
+            });
+        }
+
+        // --- Initial Load ---
+        fetchStaffList();
+        createStaffForm.addEventListener('submit', handleCreateStaff);
+    });
+</script>
+</body>
+</html>

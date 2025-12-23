@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StarBite Admin - Manage Menu</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script>
+        // Use Ravager Red Theme
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d90429", "primary-hover": "#ef233c",
+                        "background": "#f7f8fa", "card-light": "#ffffff",
+                        "border-light": "#e2e8f0", "column-bg": "#f1f5f9",
+                        "text-dark": "#1a202c", "text-medium": "#4a5568", "text-light": "#718096",
+                    },
+                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem" },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { font-family: 'Space Grotesk', sans-serif; }
+        .nav-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; color: #1a202c; transition: all 0.2s ease; }
+        .nav-link:hover { background-color: #f1f5f9; }
+        .nav-link.active { background-color: #fee2e2; color: #d90429; font-weight: 600; }
+        .btn-primary { background-color: #d90429; color: white; transition: all 0.3s ease; }
+        .btn-primary:hover { background-color: #ef233c; }
+        .btn-primary:disabled { background-color: #fca5a5; cursor: not-allowed; }
+        .btn-secondary { background-color: #e2e8f0; color: #4a5568; transition: background-color 0.3s ease; }
+        .btn-secondary:hover { background-color: #cbd5e0; }
+        .btn-danger-light { background-color: #fee2e2; color: #d90429; transition: all 0.2s ease; font-weight: 600; padding: 0.1rem 0.4rem; font-size: 0.75rem; border-radius: 0.25rem; }
+        .btn-danger-light:hover { background-color: #fecaca; }
+
+        .form-input {
+            width: 100%; border-radius: 0.5rem; border: 1px solid #e2e8f0;
+            padding: 0.6rem 0.8rem; font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus { border-color: #d90429; box-shadow: 0 0 0 2px #fee2e2; outline: none; }
+        .form-label { font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; display: block; }
+        
+        .table-wrapper { width: 100%; border-collapse: collapse; }
+        .table-wrapper th, .table-wrapper td {
+            padding: 0.75rem 1rem; text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .table-wrapper th { background-color: #f8fafc; font-size: 0.75rem; color: #4a5568; text-transform: uppercase; }
+        .table-wrapper td { font-size: 0.9rem; }
+        .table-wrapper tr:hover { background-color: #fcfcfc; }
+        
+        /* Ingredient list styles */
+        .ingredient-list-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #f8fafc; padding: 0.5rem 0.75rem; border-radius: 0.5rem;
+            border: 1px solid #e2e8f0; font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body class="bg-background text-text-dark">
+<div class="flex h-screen">
+    <aside class="w-64 bg-card-light flex flex-col border-r border-border-light shadow-md">
+        <div class="flex items-center gap-3 p-4 border-b border-border-light">
+             <div class="size-7 text-primary">
+                <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"> <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path> </svg>
+             </div>
+            <div class="flex flex-col">
+                <h1 class="text-text-dark text-lg font-bold">StarBite</h1>
+                <p class="text-text-medium text-sm">Admin Portal</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-2 py-4 space-y-2">
+            <a class="nav-link" href="/admin_dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-sm font-medium">Dashboard</span>
+            </a>
+            <a class="nav-link" href="/admin/orders">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-sm font-medium">Manage Orders</span>
+            </a>
+            <a class="nav-link active" href="/admin/menu">
+                <span class="material-symbols-outlined">restaurant_menu</span>
+                <span class="text-sm font-medium">Manage Menu</span>
+            </a>
+            <a class="nav-link" href="/admin/inventory">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-sm font-medium">Manage Inventory</span>
+            </a>
+            <a class="nav-link" href="/admin/staff">
+                <span class="material-symbols-outlined">group</span>
+                <span class="text-sm font-medium">Manage Staff</span>
+            </a>
+            <a class="nav-link" href="/admin/waste">
+                <span class="material-symbols-outlined">recycling</span>
+                <span class="text-sm font-medium">Waste Management</span>
+            </a>
+            <a class="nav-link" href="/admin/analytics">
+                <span class="material-symbols-outlined">bar_chart</span>
+                <span class="text-sm font-medium">Analytics</span>
+            </a>
+        </nav>
+        <div class="px-4 py-4 mt-auto border-t border-border-light">
+             <a href="/dishes" target="_blank" class="block text-center w-full mb-3 px-4 py-2 text-sm btn-secondary rounded-lg">View Customer Site</a>
+             <button id="logout-button" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8 bg-background flex flex-col">
+        <h1 class="text-3xl font-bold text-text-dark mb-6">Menu Management</h1>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-1 flex flex-col gap-6 h-fit">
+                <div class="bg-card-light p-6 rounded-lg shadow-sm border border-border-light">
+                    <h2 class="text-xl font-bold mb-4">Create New Dish</h2>
+                    
+                    <form id="create-dish-form" class="space-y-4">
+                        <div>
+                            <label for="name" class="form-label">Dish Name</label>
+                            <input type="text" id="name" name="name" class="form-input" required />
+                        </div>
+                        <div>
+                            <label for="price" class="form-label">Price</label>
+                            <input type="number" step="0.01" id="price" name="price" class="form-input" required />
+                        </div>
+                        <div>
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" name="description" rows="3" class="form-input"></textarea>
+                        </div>
+                        <div>
+                            <label for="image_url" class="form-label">Image URL</label>
+                            <input type="text" id="image_url" name="image_url" class="form-input" placeholder="https://..." />
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="diet" class="form-label">Diet</label>
+                                <select id="diet" name="diet" class="form-input">
+                                    <option value="non-veg">Non-Veg</option>
+                                    <option value="veg">Veg</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="spice_level" class="form-label">Spice Level</label>
+                                <select id="spice_level" name="spice_level" class="form-input">
+                                    <option value="medium">Medium</option>
+                                    <option value="mild">Mild</option>
+                                    <option value="spicy">Spicy</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-border-light">
+                            <h3 class="text-lg font-bold mb-3">Required Ingredients</h3>
+                            
+                            <div class="flex gap-2 mb-3">
+                                <select id="ingredient-select" class="form-input" style="flex-grow: 3;">
+                                    <option value="">-- Select Ingredient --</option>
+                                    </select>
+                                <input type="number" id="ingredient-quantity" placeholder="Qty" step="0.01" class="form-input" style="flex-grow: 1;" />
+                                <button type="button" id="add-ingredient-btn" class="btn-secondary px-3 rounded-lg text-sm font-bold">Add</button>
+                            </div>
+                            
+                            <div id="ingredient-list" class="space-y-2">
+                                </div>
+                            <small id="ingredient-error" class="text-red-500 text-sm mt-1"></small>
+                        </div>
+
+                        <button type="submit" id="create-dish-btn" class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                            Create Dish
+                        </button>
+                        <div id="form-message" class="text-sm text-center mt-2"></div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-card-light rounded-lg shadow-sm border border-border-light h-fit">
+                <h2 class="text-xl font-bold p-6 border-b border-border-light">Current Menu</h2>
+                <div class="overflow-x-auto">
+                    <table class="table-wrapper">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Price (₹)</th>
+                                <th>Available?</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dish-list-body">
+                            <tr>
+                                <td colspan="4" class="text-center p-8 text-text-medium">
+                                    Loading menu...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="edit-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+    <div class="bg-card-light rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+        <div class="flex justify-between items-center p-4 border-b border-border-light">
+            <h2 class="text-xl font-bold text-text-dark">Edit Dish</h2>
+            <button id="close-modal-btn" class="text-text-medium hover:text-text-dark">&times;</button>
+        </div>
+        
+        <div class="p-6 overflow-y-auto">
+            <form id="edit-dish-form" class="space-y-4">
+                <input type="hidden" id="edit-dish-id" name="dish_id">
+                
+                <div>
+                    <label for="edit-name" class="form-label">Dish Name</label>
+                    <input type="text" id="edit-name" name="name" class="form-input" required />
+                </div>
+                <div>
+                    <label for="edit-price" class="form-label">Price</label>
+                    <input type="number" step="0.01" id="edit-price" name="price" class="form-input" required />
+                </div>
+                <div>
+                    <label for="edit-description" class="form-label">Description</label>
+                    <textarea id="edit-description" name="description" rows="3" class="form-input"></textarea>
+                </div>
+                <div>
+                    <label for="edit-image-url" class="form-label">Image URL</label>
+                    <input type="text" id="edit-image-url" name="image_url" class="form-input" placeholder="https://..." />
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-diet" class="form-label">Diet</label>
+                        <select id="edit-diet" name="diet" class="form-input">
+                            <option value="non-veg">Non-Veg</option>
+                            <option value="veg">Veg</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="edit-spice-level" class="form-label">Spice Level</label>
+                        <select id="edit-spice-level" name="spice_level" class="form-input">
+                            <option value="medium">Medium</option>
+                            <option value="mild">Mild</option>
+                            <option value="spicy">Spicy</option>
+                        </select>
+                    </div>
+                </div>
+                 <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-is-available" class="form-label">Is Available?</label>
+                        <select id="edit-is-available" name="is_available" class="form-input">
+                            <option value="1">Yes</option>
+                            <option value="0">No (Out of season, etc.)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="edit-is-bestselling" class="form-label">Bestseller?</label>
+                         <select id="edit-is-bestselling" name="is_bestselling" class="form-input">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-border-light">
+                    <h3 class="text-lg font-bold mb-3">Required Ingredients</h3>
+                    
+                    <div class="flex gap-2 mb-3">
+                        <select id="edit-ingredient-select" class="form-input" style="flex-grow: 3;">
+                            <option value="">-- Select Ingredient --</option>
+                        </select>
+                        <input type="number" id="edit-ingredient-quantity" placeholder="Qty" step="0.01" class="form-input" style="flex-grow: 1;" />
+                        <button type="button" id="edit-add-ingredient-btn" class="btn-secondary px-3 rounded-lg text-sm font-bold">Add</button>
+                    </div>
+                    
+                    <div id="edit-ingredient-list" class="space-y-2">
+                        </div>
+                    <small id="edit-ingredient-error" class="text-red-500 text-sm mt-1"></small>
+                </div>
+
+                <div class="pt-4 border-t border-border-light flex justify-end gap-3">
+                    <button type="button" id="cancel-edit-btn" class="rounded-lg h-10 px-4 btn-secondary text-sm font-bold">
+                        Cancel
+                    </button>
+                    <button type="submit" id="update-dish-btn" class="w-1/2 flex items-center justify-center gap-2 rounded-lg h-10 px-4 btn-primary text-sm font-bold">
+                        Save Changes
+                    </button>
+                </div>
+                <div id="edit-form-message" class="text-sm text-center mt-2"></div>
+            </form>
+        </div>
+    </div>
+</div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Form References ---
+        const createDishForm = document.getElementById('create-dish-form');
+        const createDishBtn = document.getElementById('create-dish-btn');
+        const formMessage = document.getElementById('form-message');
+
+        // --- Ingredient Linking References ---
+        const ingredientSelect = document.getElementById('ingredient-select');
+        const ingredientQuantity = document.getElementById('ingredient-quantity');
+        const addIngredientBtn = document.getElementById('add-ingredient-btn');
+        const ingredientList = document.getElementById('ingredient-list');
+        const ingredientError = document.getElementById('ingredient-error');
+        
+        // --- Table Reference ---
+        const dishListBody = document.getElementById('dish-list-body');
+        const logoutButton = document.getElementById('logout-button');
+        
+        // --- Global State ---
+        let allIngredients = []; // To store ingredient data {id, name, unit}
+        let linkedIngredients = []; // To store {id, name, quantity, unit} for the new dish
+
+        // --- Helper: Show Form Message ---
+        function showMessage(element, message, isError = false) {
+            element.textContent = message;
+            element.className = 'text-sm text-center mt-2';
+            element.classList.add(isError ? 'text-red-600' : 'text-green-600');
+        }
+
+        // --- Function to re-render the temporary ingredient list ---
+        function renderLinkedIngredients() {
+            ingredientList.innerHTML = ''; // Clear list
+            if (linkedIngredients.length === 0) {
+                 ingredientList.innerHTML = '<p class="text-sm text-text-medium text-center">No ingredients added yet.</p>';
+            }
+            
+            linkedIngredients.forEach((item, index) => {
+                const li = document.createElement('div');
+                li.className = 'ingredient-list-item';
+                li.innerHTML = `
+                    <span><b>${item.quantity} ${item.unit}</b> of ${item.name}</span>
+                    <button type="button" class="btn-danger-light remove-ingredient-btn" data-index="${index}">&times;</button>
+                `;
+                ingredientList.appendChild(li);
+            });
+        }
+
+        // --- Function to fetch all initial data ---
+        async function fetchMenuData() {
+            try {
+                const response = await fetch('/api/admin/menu-data');
+                if (!response.ok) throw new Error('Failed to fetch menu data');
+                
+                const data = await response.json();
+                
+                // 1. Populate Dish Table
+                dishListBody.innerHTML = '';
+                if (data.dishes.length > 0) {
+                    data.dishes.forEach(dish => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td class="font-bold">${dish.name}</td>
+                            <td>${parseFloat(dish.price).toFixed(2)}</td>
+                            <td>
+                                <span class="text-sm font-medium px-2 py-0.5 rounded-full ${
+                                    dish.is_available ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                                }">
+                                ${dish.is_available ? 'Available' : 'Unavailable'}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="text-sm text-primary font-medium">Edit</button>
+                            </td>
+                        `;
+                        dishListBody.appendChild(row);
+                    });
+                } else {
+                    dishListBody.innerHTML = '<tr><td colspan="4" class="text-center p-8 text-text-medium">No dishes found.</td></tr>';
+                }
+                
+                // 2. Populate Ingredient Dropdown
+                allIngredients = data.ingredients; // Save for later
+                ingredientSelect.innerHTML = '<option value="">-- Select Ingredient --</option>';
+                allIngredients.forEach(ing => {
+                    const option = document.createElement('option');
+                    option.value = ing.ingredient_id;
+                    option.textContent = `${ing.name} (${ing.unit})`;
+                    ingredientSelect.appendChild(option);
+                });
+
+            } catch (err) {
+                console.error(err);
+                dishListBody.innerHTML = `<tr><td colspan="4" class="text-center p-8 text-red-500">Error loading menu data.</td></tr>`;
+            }
+        }
+
+        // --- Event Handler: Add Ingredient to Temp List ---
+        addIngredientBtn.addEventListener('click', () => {
+            const id = parseInt(ingredientSelect.value);
+            const quantity = parseFloat(ingredientQuantity.value);
+            ingredientError.textContent = '';
+            
+            if (!id || !quantity || quantity <= 0) {
+                ingredientError.textContent = 'Please select an ingredient and enter a valid quantity.';
+                return;
+            }
+            
+            // Check if already added
+            if (linkedIngredients.some(item => item.id === id)) {
+                ingredientError.textContent = 'Ingredient already added. Remove it to change quantity.';
+                return;
+            }
+            
+            const selected = allIngredients.find(item => item.ingredient_id === id);
+            
+            linkedIngredients.push({
+                id: selected.ingredient_id,
+                name: selected.name,
+                unit: selected.unit,
+                quantity: quantity
+            });
+            
+            renderLinkedIngredients();
+            
+            // Reset form
+            ingredientSelect.value = '';
+            ingredientQuantity.value = '';
+        });
+        
+        // --- Event Handler: Remove Ingredient from Temp List ---
+        ingredientList.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-ingredient-btn')) {
+                const index = parseInt(e.target.dataset.index);
+                linkedIngredients.splice(index, 1); // Remove item from array by index
+                renderLinkedIngredients(); // Re-render the list
+            }
+        });
+
+        // --- Event Handler: Create Dish (Main Submit) ---
+        createDishForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (linkedIngredients.length === 0) {
+                showMessage(formMessage, 'You must add at least one ingredient.', true);
+                return;
+            }
+            
+            createDishBtn.disabled = true;
+            createDishBtn.textContent = 'Creating...';
+            
+            const formData = new FormData(createDishForm);
+            const dishDetails = Object.fromEntries(formData.entries());
+            
+            // Prepare payload
+            const payload = {
+                dish_details: dishDetails,
+                ingredients: linkedIngredients.map(item => ({
+                    id: item.id,
+                    quantity: item.quantity
+                }))
+            };
+
+            try {
+                const response = await fetch('/api/admin/create-dish', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                showMessage(formMessage, result.message || result.error, !result.success);
+
+                if (result.success) {
+                    createDishForm.reset();
+                    linkedIngredients = [];
+                    renderLinkedIngredients();
+                    fetchMenuData(); // Refresh both lists
+                }
+            } catch (err) {
+                showMessage(formMessage, 'A network error occurred.', true);
+            } finally {
+                createDishBtn.disabled = false;
+                createDishBtn.textContent = 'Create Dish';
+            }
+        });
+
+        // --- Logout Button ---
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                window.location.href = '/logout';
+            });
+        }
+
+        // --- Initial Load ---
+        fetchMenuData();
+        renderLinkedIngredients();
+    });
+</script>
+</body>
+</html>
